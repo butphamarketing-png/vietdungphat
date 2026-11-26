@@ -6,10 +6,10 @@ import BookingCta from "../components/BookingCta.jsx";
 export function KeywordHub() {
   return (
     <article className="page">
-      <PageHero kicker={`${KEYWORDS.length} từ khóa`} title="Xây nhà, thiết kế, cải tạo — đúng việc Việt Dũng Phát làm">
+
+      <PageHero kicker="160 từ khóa" title="Xây nhà, thiết kế, cải tạo — đúng việc Việt Dũng Phát làm">
         <p>
-          Bài tin theo cụm gia chủ thường tìm: nhà tân cổ điển, xây phần thô, nhà trọn gói, cải tạo và báo giá tại TP.HCM, Thủ Đức, Quận 9, Dĩ An, Biên Hòa và Đồng Nai.
-        </p>
+          160 bài tin tức theo cụm gia chủ thường tìm: nhà tân cổ điển, xây phần thô, nhà trọn gói, cải tạo và báo giá tại TP.HCM — Thủ Đức, Bình Dương, Đồng Nai.        </p>
       </PageHero>
       <div className="page-body">
         {KEYWORD_GROUPS.map((group) => (
@@ -39,7 +39,7 @@ export function KeywordPage() {
       <article className="page">
         <PageHero title="Không tìm thấy từ khóa">
           <p>
-            Quay lại <Link to="/tin-tuc">tin tức</Link> hoặc <Link to="/tu-khoa">danh mục 100 từ khóa</Link>.
+            Quay lại <Link to="/tin-tuc">tin tức</Link> hoặc <Link to="/tu-khoa">danh mục 160 từ khóa</Link>.
           </p>
         </PageHero>
       </article>

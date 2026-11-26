@@ -1,7 +1,10 @@
 import { writeFileSync } from "node:fs";
 import { KEYWORDS, keywordNewsPath } from "../src/data/keywords.js";
-import { hash, locationHtml } from "./location-articles.mjs";
 
+import { COPY_EXTRA } from "./keyword-copy-extra.mjs";
+import { COPY_BATCH3 } from "./keyword-copy-batch3.mjs";
+
+const COPY_KEYWORD_LATER = { ...COPY_EXTRA, ...COPY_BATCH3 };
 const IMGS = ["/studio/08.jpg", "/studio/11.jpg", "/studio/10.jpg", "/studio/07.jpg", "/studio/09.jpg", "/studio/01.jpg", "/studio/05.jpg", "/studio/02.jpg"];
 
 /** Unique copy per slug — not a keyword swap of one template. */
@@ -906,101 +909,9 @@ const COPY = {
     extra: "Điều khoản HĐ: không chuyển nhượng HĐ không đồng ý bằng văn bản.",
     faq: ["Thuê đội phụ có phải bán thầu?", "Thuê khoan/cọc có quản lý khác khoán trắng cả nhà. Hỏi quyền điều phối."],
   },
-  "xay-nha-hoan-thien-tphcm": {
-    lead: "Xây nhà hoàn thiện TP.HCM là lớp sau phần thô: ốp lát, sơn, trần, cửa, thiết bị vệ sinh, điện nước nổi — để nhà ở được, chưa gồm tủ bếp đóng xưởng nếu không ghi phụ lục.",
-    gist: "Ranh giới hay lệch: có thầu gộp cửa gỗ vào hoàn thiện, có bên tính riêng đá bếp. Việt Dũng Phát tách danh mục hoàn thiện trước khi ốp: gạch, sơn, trần, thiết bị. Phào tân cổ điển, đá mặt tiền, thang máy không nằm trong đơn giá m² hoàn thiện trừ khi HĐ ghi. Nhà phố hẻm cần lịch vận chuyển gạch, tránh kẹt giờ cấm xe.",
-    when: "Đã có phần thô đạt (sàn phẳng, ống đúng), hoặc thuê Việt Dũng Phát làm tiếp sau đội khác — lúc đó phải khảo sát thô cũ, không nhận chìm lỗi.",
-    steps: ["Nghiệm thu phần thô", "Chốt mẫu gạch sơn cửa", "Chống thấm lại sàn ướt", "Ốp — sơn — trần", "Lắp thiết bị, vệ sinh, bàn giao"],
-    cost: "Mốc hoàn thiện tham khảo từ 1.300.000đ/m² (2026), chưa đá hoa, cửa gỗ gõ, thiết bị cao cấp. Cộng với thô 3.950.000đ ra gần gói trọn gói 5.950.000đ/m² nếu cùng phạm vi.",
-    extra: "Đổi mẫu giữa chừng là nguồn đội giá. Giữ mẫu gạch, mã sơn trong biên bản. Trần thạch cao ẩm nhà phố phải có khung chống võng.",
-    faq: ["Hoàn thiện có gồm nội thất không?", "Không. Tủ, giường, kệ tivi thuộc xưởng nội thất — phụ lục riêng."],
-  },
-  "biet-thu-tan-co-dien-mai-thai": {
-    lead: "Biệt thự tân cổ điển mái Thái kết hợp phào, cột, đế đá với mái dốc ngói — thoát nước mưa tốt, tỷ lệ mái phải khớp mặt đứng kẻo thành nhà hộp đội nón.",
-    gist: "Mái Thái không phải chỉ lợp tôn giả ngói. Việt Dũng Phát tính độ dốc, xà gồ hoặc BTCT + ngói, cách nhiệt, máng xối ẩn. Mặt tiền vẫn tân cổ điển: sảnh, con tiện, đèn vàng. Video giới thiệu trên website đúng dạng biệt thự sân vườn mái Thái — gia chủ xem tỷ lệ trước khi vẽ.",
-    when: "Lô đất đủ sâu để mái không đè lô bên, hoặc nhà vườn. Nhà phố hẹp 5 m ít khi đội mái Thái full vì tỷ lệ lệch.",
-    steps: ["Chốt độ dốc và vật liệu mái", "Phối cảnh 3D mặt đứng + mái", "Kết cấu vì kèo / sàn tum", "Phần thô", "Lợp, chống thấm, phào"],
-    cost: "Đơn giá m² cộng phụ lục mái ngói, xà, cách nhiệt. Đắt hơn mái tum bằng. Không so giá với nhà phố mái bằng.",
-    extra: "Gió bão và ngói rơi: liên kết ngói, gờ chắn. Trần giả dưới mái phải có thông gió, tránh nóng tầng trên.",
-    faq: ["Mái Thái có làm tân cổ điển được không?", "Được nếu tỷ lệ mái — thân — đế cân. KTS duyệt phối cảnh, không để thợ tự cắt độ dốc."],
-  },
-  "thiet-ke-biet-thu-tan-co-dien-2-tang": {
-    lead: "Thiết kế biệt thự tân cổ điển 2 tầng là bài tỷ lệ: sảnh, cột, tầng đế đá, tầng thân sơn, mái hoặc tum — không nhân đôi mặt nhà phố.",
-    gist: "Hai tầng biệt thự cần sảnh cao, cầu thang đại hoặc đôi, phòng khách thông, bếp tách. Việt Dũng Phát vẽ công năng rồi mới đắp phào: master trên, khách — bếp dưới, gara và kho phụ. 3D mặt đứng chốt trước khi xin phép, để khỏi cắt cột trên giấy.",
-    when: "Đất từ khoảng 8×16 hoặc 10×20, gia đình một thế hệ hoặc bố mẹ ở dưới. Ba tầng là bài khác.",
-    steps: ["Khảo sát đất và hướng", "Mặt bằng 2 tầng", "Phối cảnh tân cổ điển", "Hồ sơ phép + thi công", "Dự toán"],
-    cost: "Phí thiết kế theo m² sàn hoặc gói. Thi công sau đó theo thô / trọn gói. Biệt thự 2 tầng không lấy đơn giá nhà phố 5×20.",
-    extra: "Chừa thang máy nếu chủ nhà lớn tuổi. Ban công con tiện phải đủ cao quy chuẩn, không cắt sắt cho đẹp ảnh.",
-    faq: ["2 tầng có làm mansard không?", "Có — tầng áp mái tính công năng riêng, cách nhiệt kỹ. Không nhét phòng ngủ nếu quá nóng."],
-  },
-  "biet-thu-tan-co-dien-san-vuon": {
-    lead: "Biệt thự tân cổ điển sân vườn cần quy hoạch nhà — sân — hàng rào trước khi đào móng: lối đá, đèn, cây không được để máy móc xong rồi mới nghĩ.",
-    gist: "Sân trước làm tỷ lệ mặt tiền; sân sau bếp, phơi, kho. Việt Dũng Phát chừa lối xe công trường, làm hàng rào và cổng sau phần thô. Cột sảnh, đài, tượng chỉ đặt khi nền đủ. Thoát nước sân không đổ vào móng.",
-    when: "Lô đất còn chừa sân thật (không phải 50 cm hè). Nhà phố “biệt thự hóa” thì làm ngôn ngữ mặt đứng, không gọi là sân vườn.",
-    steps: ["Quy hoạch tổng mặt bằng", "Cốt sân và thoát nước", "Nhà phần thô", "Hàng rào — cổng", "Cảnh quan cuối"],
-    cost: "Nhà theo m²; sân, đá lối, hồ, hàng rào tính hạng mục. Đừng gộp vào đơn giá xây để rồi cắt cây.",
-    extra: "Cây lớn gần móng gây nứt. Tưới và đèn 12V âm đất chốt ống trước khi lát đá.",
-    faq: ["Làm sân trước hay nhà trước?", "Kết cấu nhà và cốt sân chốt cùng lúc; lát đá và cây làm cuối để xe ben còn vào."],
-  },
-  "xay-nha-thanh-pho-thu-duc": {
-    lead: "Xây nhà thành phố Thủ Đức (gồm khu Trường Thọ, Q9 cũ, Q2 cũ) khác nội thành ở đất nền, BQL khu dân cư, và đường ống hạ tầng chưa đồng đều.",
-    gist: "Việt Dũng Phát đặt văn phòng tại Thủ Đức, khảo sát gần: Kha Vạn Cân, Vinhomes Grand Park, Nguyễn Duy Trinh. Đất nền phải xem cốt, điện hạ thế, lộ giới đường mới. Nhà phố hẻm Thủ Đức vẫn tính bơm bê tông như Gò Vấp.",
-    when: "Sổ đỏ TP. Thủ Đức, hoặc nhà trong khu compound cần đăng ký giờ xe. Không nhận đất tranh chấp ranh.",
-    steps: ["Xem sổ và quy hoạch phường", "Khảo sát cốt và hẻm", "Thiết kế — phép", "Thi công", "Hoàn công nếu cần"],
-    cost: "Áp đơn giá m² thành phố + logistics. Khu xa trung tâm đôi khi rẻ vận chuyển cát đá hơn hẻm trung tâm.",
-    extra: "Grand Park và các khu có BQL: xin lịch cần cẩu, giờ ồn. Mang nội quy khu khi gặp KTS.",
-    faq: ["Thủ Đức có tính giá tỉnh không?", "Không — là TP.HCM. Giá sát bảng thành phố, khác Dĩ An / Biên Hòa ở phép."],
-  },
-  "xay-nha-quan-9": {
-    lead: "Xây nhà quận 9 (nay thuộc TP. Thủ Đức) vẫn là cụm gia chủ hay tìm: Long Trường, Long Phước, Long Thạnh Mỹ, Tăng Nhơn Phú — đất nền và nhà vườn nhiều hơn nhà ống trung tâm.",
-    gist: "Việt Dũng Phát nhận khảo sát Q9 cũ: xem cốt nền, điện, đường chưa trải. Showroom gần Vinhomes Grand Park tiện gặp chủ nhà khu này. Mặt tiền hay làm tân cổ điển hoặc mái Thái sân vườn.",
-    when: "Đất Q9/Thủ Đức đã có sổ, đường vào xe ben được hoặc chấp nhận bơm xa. Đất nông nghiệp chưa chuyển thì tư vấn pháp lý trước, không đào móng.",
-    steps: ["Đối chiếu địa chỉ mới (phường Thủ Đức)", "Khảo sát", "Hồ sơ phép đúng đơn vị", "Thi công", "Bàn giao"],
-    cost: "Đơn giá TP.HCM. Nhà vườn Q9 cộng hàng rào, sân, giếng — không gộp m² nhà.",
-    extra: "Tên phường đổi sau sáp nhập: giấy phép nộp đúng cơ quan mới. KTS kiểm trước khi vẽ.",
-    faq: ["Q9 còn tồn tại trên giấy tờ?", "Hành chính đã vào TP. Thủ Đức. Gia chủ vẫn tìm “xây nhà quận 9” — ta làm đúng địa chỉ mới trên phép."],
-  },
-  "xay-nha-long-an": {
-    lead: "Xây nhà Long An (Đức Hòa, Bến Lức, Cần Giuộc, Tân An…) cần tính nền yếu, triều, đường tỉnh và phép sở xây dựng tỉnh — không copy hồ sơ nhà phố Thủ Đức.",
-    gist: "Việt Dũng Phát nhận khi khảo sát logistics được: xe ben, trạm điện, khoảng cách đội. Móng cọc, cốt nền cao hơn TP.HCM là chuyện thường. Tân cổ điển vẫn làm được nếu KTS tính độ ẩm và muối.",
-    when: "Nhà ở, nhà vườn của gia chủ TP.HCM có đất Long An. Không nhận xưởng, trang trại ngoài năng lực dân dụng.",
-    steps: ["Khảo sát nền và đường", "Phép tỉnh / huyện", "Móng theo địa chất", "Thân nhà", "Hoàn thiện chịu ẩm"],
-    cost: "Đơn giá m² cộng đi lại, móng cọc, nâng cốt. Báo sau khảo sát, không chốt chat.",
-    extra: "Mùa mưa đường huyện ngập: tiến độ đổ sàn phải chừa buffer. Chống thấm chân tường quan trọng hơn nhà nội thành.",
-    faq: ["Có làm cả thiết kế không?", "Có. Hồ sơ phép theo quy định Long An, không nộp bản vẽ TP.HCM."],
-  },
-  "xuong-noi-that-thu-duc": {
-    lead: "Xưởng nội thất Thủ Đức của Việt Dũng Phát đóng tủ, giường, phào theo bản vẽ — gia chủ xem mẫu tại xưởng 1750 Nguyễn Duy Trinh trước khi sơn đại trà.",
-    gist: "Khác cửa hàng bán sẵn: đo tường thật, CNC phào tân cổ điển, sơn 2k. Căn hộ Grand Park / Thủ Đức gần xưởng, lắp nhanh hơn chở từ tỉnh. Nhà phố nội thành vẫn nhận, lịch xe tải theo giờ cấm.",
-    when: "Cần đóng theo tường, không mua tủ lệch 3 cm. Combo căn hộ hoặc biệt thự tân cổ điển.",
-    steps: ["Đo hiện trạng", "Shop drawing", "Duyệt mẫu sơn", "Sản xuất xưởng", "Lắp tại nhà"],
-    cost: "Báo theo mét dài / bộ. Không gộp vào đơn giá xây m².",
-    extra: "Giữ mẫu màu. Bảo hành ray, bản lề, sơn. Điện âm tủ phải chốt trước khi đóng.",
-    faq: ["Tham xưởng có hẹn không?", "Nên đặt lịch. Địa chỉ xưởng trên trang Liên hệ — không phải kho bán lẻ."],
-  },
-  "kien-truc-xay-dung-viet-dung-phat": {
-    lead: "Kiến trúc xây dựng Việt Dũng Phát là một pháp nhân ôm cả thiết kế và thi công nhà ở — KTS và hiện trường cùng chịu một hợp đồng, không đẩy lỗi qua lại.",
-    gist: "Công ty TNHH Kiến trúc Xây dựng Việt Dũng Phát thành lập 2014: nhà phố, biệt thự tân cổ điển, phần thô, trọn gói, cải tạo, xưởng nội thất. Hồ sơ năng lực, mẫu nhà, bảng giá trên website. Không nhận cầu đường, nhà xưởng công nghiệp.",
-    when: "Gia chủ muốn một đầu mối từ ý tưởng đến chìa khóa. Tự tách KTS thuê ngoài + thầu xây vẫn được, nhưng mối nối do bạn chịu.",
-    steps: ["Xem giới thiệu và mẫu", "Khảo sát", "Thiết kế", "Thi công", "Bảo hành"],
-    cost: "Thiết kế tính gói hoặc m²; xây theo 3.950.000 / 5.950.000đ/m² + phụ lục. Khảo sát TP.HCM theo lịch được hỗ trợ.",
-    extra: "Hotline 098.4444.504. Văn phòng Thủ Đức, showroom Grand Park, xưởng Nguyễn Duy Trinh. MST trùng hợp đồng.",
-    faq: ["Khác công ty chỉ thiết kế?", "Có đội thi công và giám sát. Bản vẽ không bán rồi bỏ — hiện trường đọc đúng hồ sơ."],
-  },
-};
 
-const COPY_ALIAS = {
-  "xay-nha-1-tret-1-lau-tphcm": "xay-nha-1-tret-1-lau",
-  "xay-nha-1-tret-2-lau-tphcm": "xay-nha-1-tret-2-lau",
-  "xay-nha-khong-phat-sinh-chi-phi": "xay-nha-khong-phat-sinh",
-  "mau-biet-thu-tan-co-dien-2026": "mau-biet-thu-tan-co-dien",
-  "kien-truc-su-thiet-ke-nha-tphcm": "kien-truc-su-thiet-ke-nha",
-  "thi-cong-noi-that-tron-goi-tphcm": "thi-cong-noi-that-tron-goi",
-  "gia-xay-nha-phan-tho-2026": "gia-xay-nha-phan-tho-3-950-000",
-  "gia-xay-nha-tron-goi-2026": "gia-xay-nha-tron-goi-5-950-000",
-  "thu-tuc-cap-phep-xay-dung-tphcm": "thu-tuc-cap-phep-xay-dung",
-  "chong-tham-nha-pho-tphcm": "chong-tham-nha-pho",
-};
+  ...COPY_EXTRA,
+  ...COPY_BATCH3,};
 
 function esc(s) {
   return String(s)
@@ -1248,11 +1159,13 @@ function article(item, index) {
   const img = (n) => IMGS[(index + n) % IMGS.length];
   const alt = ["mặt tiền", "phòng khách", "cầu thang", "bếp", "chi tiết hoàn thiện"];
   const steps = c.steps.map((s, i) => `${i + 1}. ${s}`).join(" ");
-  const notes = pickBySlug(FIELD_NOTES, item.slug, 3);
-  const more = pickBySlug(MORE, `${item.slug}:more`, 5);
-  const mistakes = pickBySlug(MISTAKES, `${item.slug}:sai`, 2);
-  const focus = KEYWORDS.filter((k) => k.group === item.group && k.slug !== item.slug).slice(0, 2);
 
+  const rel = relatedLinks(item);
+  const isExtra = Boolean(COPY_KEYWORD_LATER[item.slug]);
+  const extraBlocks = isExtra
+    ? `<p>Trên hiện trường ${esc(kw)}, Việt Dũng Phát ghi nhật ký đổ sàn, ảnh thép trước khi bê tông, và biên bản chống thấm nhà vệ sinh — gia chủ không cần có mặt cả ngày nhưng nên tham gia các mốc móng, đổ sàn tầng 1 và nghiệm thu hoàn thiện.</p>
+<p>So sánh báo giá cho ${esc(kw)}: yêu cầu cùng một quy ước đo m², cùng danh mục vật tư và cùng phạm vi thô hay trọn gói. Hai file dự toán lệch nhau thường do một bên bỏ chống thấm, cửa hoặc mái tum. Đối chiếu mốc niêm yết trên <a href="/bao-gia">trang báo giá</a> trước khi cọc.</p>`
+    : "";
   const html = `<p><strong>${esc(kw)}</strong> — ${esc(c.lead)}</p>
 <nav class="toc"><strong>Mục lục</strong>
 <ol>
@@ -1275,26 +1188,27 @@ ${more.map((line) => `<p>${esc(line)}</p>`).join("\n")}
 <p><img src="${img(0)}" alt="${esc(kw)} — ${alt[0]}" /></p>
 <h2 id="phu-hop">Khi nào nên triển khai?</h2>
 <p>${esc(c.when)}</p>
-<p>${esc(notes[1])}</p>
-<p><img src="${img(1)}" alt="${esc(kw)} — ${alt[1]}" /></p>
-<h2 id="quy-trinh">Quy trình làm việc</h2>
-<p>${esc(steps)}</p>
+
+<p>Mang sổ hồng / giấy đất, ảnh hiện trạng và số người ở khi gặp KTS. Thiếu thông tin này, ${esc(kw)} chỉ là ước lượng trên giấy.</p>
+${extraBlocks}
+<p><img src="${img(1)}" alt="${esc(kw)} — khảo sát hiện trạng Việt Dũng Phát" /></p>
+<h2 id="quy-trinh">Quy trình làm ${esc(kw)}</h2><p>${esc(steps)}</p>
 <p>Đặt lịch tại <a href="/lien-he">trang liên hệ</a>, xem <a href="/mau-nha">mẫu nhà</a> và <a href="/gioi-thieu">giới thiệu công ty</a>. Đọc thêm <a href="${keywordNewsPath(focus[0])}">${esc(focus[0].phrase)}</a> và <a href="${keywordNewsPath(focus[1])}">${esc(focus[1].phrase)}</a>.</p>
 <p><img src="${img(2)}" alt="${esc(kw)} — ${alt[2]}" /></p>
 <h2 id="chi-phi">Chi phí và cách tính</h2>
 <p>${esc(c.cost)}</p>
 <p>Đối chiếu <a href="/bao-gia">bảng giá xây dựng Việt Dũng Phát</a>. Nội thất xưởng xem <a href="/san-pham">combo nội thất</a>.</p>
-<p>${esc(notes[2])}</p>
-<p><img src="${img(3)}" alt="${esc(kw)} — ${alt[3]}" /></p>
-<p><img src="${img(4)}" alt="${esc(kw)} — ${alt[4]}" /></p>
-<h2 id="sai-lam">Sai lầm hay gặp</h2>
-<p>${esc(mistakes[0])}</p>
-<p>${esc(mistakes[1])}</p>
-<h2 id="luu-y">Rủi ro cần chốt trước</h2>
-<p>Với <strong>${esc(kw)}</strong>, giữ 5–10% đến khi hết lỗi nhỏ và hỏi tên người giám sát trước khi tạm ứng lớn.</p>
-<p>Việt Dũng Phát thành lập năm 2014. Văn phòng 942/2/7 Kha Vạn Cân, Trường Thọ, Thủ Đức. Hotline 098.4444.504. Thủ tục tham chiếu <a href="https://dichvucong.gov.vn/">Cổng Dịch vụ công quốc gia</a>.</p>
-<h2 id="faq">Câu hỏi thường gặp</h2>
-<h3>${esc(c.faq[0])}</h3>
+
+<p><img src="${img(3)}" alt="Báo giá ${esc(kw)} minh bạch 2026" /></p>
+<h2 id="luu-y">Rủi ro khi làm ${esc(kw)}</h2>
+<p>Chốt phạm vi, vật tư và cách tính m² trước khi tạm ứng lớn. Giấy phép, PCCC, an toàn lao động không bỏ. Tra cứu thủ tục tại <a href="https://dichvucong.gov.vn">Cổng Dịch vụ công Quốc gia</a>.</p>
+${
+  isExtra
+    ? `<p>Với ${esc(kw)}, quỹ dự phòng 8–12% nên tách riêng cho việc đất yếu, phát sinh phép hoặc đổi vật tư có xác nhận — không nhét vào cam kết “không phát sinh” nếu chưa khảo sát. Thanh toán theo giai đoạn khối lượng giúp giảm rủi ro cho cả hai bên.</p>`
+    : ""
+}
+<p>Bài cùng cụm: ${rel}.</p>
+<h2 id="faq">Câu hỏi thường gặp về ${esc(kw)}</h2><h3>${esc(c.faq[0])}</h3>
 <p>${esc(c.faq[1])}</p>
 <h3>Cần mang gì khi hỏi ${esc(kw)}?</h3>
 <p>Sổ hoặc ảnh hiện trạng, kích thước mặt tiền và bề ngang hẻm. Chưa đủ số liệu thì chưa có dự toán đáng ký.</p>`;

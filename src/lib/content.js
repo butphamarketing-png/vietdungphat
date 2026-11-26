@@ -49,8 +49,8 @@ export const lists = {
     title: "Tin tức",
     kicker: "Tin tức",
     items: news,
-    intro: "Bài xây nhà, thiết kế và cải tạo tại Dĩ An, Biên Hòa, Đồng Nai, Quận 9 và Thủ Đức, cùng các tin gốc của Việt Dũng Phát.",
-  },
+
+    intro: "160 bài theo từ khóa xây nhà, thiết kế, cải tạo cùng các tin gốc của Việt Dũng Phát.",  },
 };
 
 export const coreServices = [
