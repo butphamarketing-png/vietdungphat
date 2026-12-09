@@ -1708,8 +1708,38 @@ button.text-link {
 }
 .article-body .toc ol { margin: 0.4rem 0 0 1.1rem; }
 .article-body img { width: 100%; height: auto; max-height: none; margin: 0.6rem 0 1.4rem; object-fit: contain; border-radius: 12px; }
+.article-body figure.article-shot { margin: 1.15rem 0 1.85rem; }
+.article-body figure.article-shot img {
+  margin: 0;
+  width: 100%;
+  height: auto;
+  max-height: 560px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 12px;
+  background: var(--paper-2);
+}
+.article-body figure.article-shot figcaption {
+  margin: 0.45rem 0 0;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
 .article-body iframe, .article-body video { max-width: 100%; }
-.article-body table { width: 100%; display: block; overflow-x: auto; border-collapse: collapse; }
+.article-body table {
+  width: 100%;
+  display: table;
+  border-collapse: collapse;
+  margin: 0.85rem 0 1.6rem;
+}
+.article-body th,
+.article-body td {
+  border: 1px solid var(--line);
+  padding: 0.55rem 0.8rem;
+  text-align: left;
+  vertical-align: top;
+}
+.article-body thead th { background: var(--paper-2); font-weight: 600; }
 .article-body > h1:first-child { display: none; }
 .article-gallery {
   display: grid;

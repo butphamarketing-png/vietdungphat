@@ -40,7 +40,7 @@ export function mediaPack(slug) {
   const picked = [];
   const used = new Set();
   let i = 0;
-  while (picked.length < 6 && i < pool.length) {
+  while (picked.length < 7 && i < pool.length) {
     const src = pool[(start + i * 17) % pool.length];
     if (!used.has(src)) {
       used.add(src);
@@ -48,7 +48,7 @@ export function mediaPack(slug) {
     }
     i += 1;
   }
-  return { cover: picked[0], body: picked.slice(1, 6) };
+  return { cover: picked[0], body: picked.slice(1, 7) };
 }
 
 function esc(s) {
@@ -57,6 +57,11 @@ function esc(s) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+export function figureHtml(src, alt) {
+  const caption = esc(alt);
+  return `<figure class="article-shot"><img src="${src}" alt="${caption}" width="1200" height="800" loading="lazy" /><figcaption>${caption}</figcaption></figure>`;
 }
 
 function words(s) {
@@ -1278,6 +1283,35 @@ const ALT = [
   "sân và lối vào",
 ];
 
+function vnd(n) {
+  return `${Math.round(n).toLocaleString("vi-VN")}đ`;
+}
+
+export function exampleMoneyHtml(item) {
+  const sizes = [
+    [5, 16, 3],
+    [5, 20, 3],
+    [4, 16, 3],
+    [5, 18, 2],
+    [6, 16, 3],
+  ];
+  const [w, d, floors] = sizes[hash(item.slug) % sizes.length];
+  const area = w * d * floors;
+  const tho = area * 3_950_000;
+  const tron = area * 5_950_000;
+  const kw = item.phrase;
+  return `<h2 id="vi-du">Ví dụ tính tiền ${esc(kw)} năm 2026</h2>
+<p>Minh họa nhà ${w}×${d} m, ${floors} sàn ở: khoảng ${area} m² sàn. Nhân mốc phần thô 3.950.000đ/m² ra khoảng ${vnd(tho)} tiền sàn. Nhân mốc trọn gói 5.950.000đ/m² ra khoảng ${vnd(tron)} tiền sàn. Chưa gồm móng cọc, bơm hẻm, giấy phép và nội thất xưởng.</p>
+<table>
+<thead><tr><th>Gói</th><th>Mốc 2026</th><th>Minh họa ${w}×${d}, ${floors} sàn</th></tr></thead>
+<tbody>
+<tr><td>Phần thô</td><td>3.950.000đ/m²</td><td>${vnd(tho)}</td></tr>
+<tr><td>Trọn gói</td><td>5.950.000đ/m²</td><td>${vnd(tron)}</td></tr>
+</tbody>
+</table>
+<p>Hai phép nhân chỉ để hình dung ${esc(kw)}. Giá ký ra sau khi đo đất, miệng hẻm và cách tính mét vuông.</p>`;
+}
+
 export function locationHtml(item) {
   const kw = item.phrase;
   const place = placeOf(item.phrase);
@@ -1289,7 +1323,7 @@ export function locationHtml(item) {
   const related = relatedItems(item);
   const faqs = locationFaqs(item);
   const steps = job.steps.map((step, i) => `${i + 1}. ${step}`).join(" ");
-  const img = (n) => `<p><img src="${pack.body[n]}" alt="${esc(kw)} — ${ALT[n]}" /></p>`;
+  const img = (n) => figureHtml(pack.body[n], `${kw} — ${ALT[n]}`);
   const leadWords = words(`${job.opener} ${facts[0]}`);
   const leadCut = leadWords.length > 100 ? Math.ceil(leadWords.length / 2) : leadWords.length;
   const lead = `<p><strong>${esc(kw)}</strong> — ${esc(leadWords.slice(0, leadCut).join(" "))}</p>${
@@ -1306,6 +1340,7 @@ export function locationHtml(item) {
 <li><a href="#chi-phi">Chi phí và hợp đồng</a></li>
 <li><a href="#sai-lam">Sai lầm hay gặp</a></li>
 <li><a href="#luu-y">Rủi ro tại hiện trường</a></li>
+<li><a href="#vi-du">Ví dụ tính tiền năm 2026</a></li>
 <li><a href="#faq">Câu hỏi thường gặp</a></li>
 </ol>
 </nav>
@@ -1338,6 +1373,8 @@ ${p(place.risk)}
 ${p(notes[2])}
 ${p(facts[3])}
 <p>Đối chiếu thủ tục tại <a href="https://dichvucong.gov.vn/">Cổng Dịch vụ công quốc gia</a>. Văn phòng 942/2/7 Kha Vạn Cân, Trường Thọ, Thủ Đức. Hotline 098.4444.504. Giữ 5–10% giá trị đến khi hết lỗi nhỏ.</p>
+${exampleMoneyHtml(item)}
+${figureHtml(pack.body[5] || pack.cover, `${kw} — mẫu nhà tham khảo hiện trường`)}
 <h2 id="faq">Câu hỏi thường gặp</h2>
 ${faqs.map((f) => `<h3>${esc(f.q)}</h3>\n${p(f.a)}`).join("\n")}`;
 }

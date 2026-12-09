@@ -3,9 +3,11 @@ import { KEYWORDS, keywordNewsPath } from "../src/data/keywords.js";
 
 import { COPY_EXTRA } from "./keyword-copy-extra.mjs";
 import { COPY_BATCH3 } from "./keyword-copy-batch3.mjs";
+import { exampleMoneyHtml, figureHtml, hash, locationHtml, mediaPack } from "./location-articles.mjs";
+import { indexedHtml } from "./indexed-articles.mjs";
 
 const COPY_KEYWORD_LATER = { ...COPY_EXTRA, ...COPY_BATCH3 };
-const IMGS = ["/studio/08.jpg", "/studio/11.jpg", "/studio/10.jpg", "/studio/07.jpg", "/studio/09.jpg", "/studio/01.jpg", "/studio/05.jpg", "/studio/02.jpg"];
+const COPY_ALIAS = {};
 
 /** Unique copy per slug — not a keyword swap of one template. */
 const COPY = {
@@ -1143,6 +1145,14 @@ const MISTAKES = [
   "Gộp móng cọc, vận chuyển hẻm và tủ bếp vào một câu trọn gói. Đến lúc làm mới thấy các dòng đó nằm ngoài.",
 ];
 
+function copyOf(slug) {
+  if (COPY[slug]) return COPY[slug];
+  if (COPY_ALIAS[slug] && COPY[COPY_ALIAS[slug]]) return COPY[COPY_ALIAS[slug]];
+  const keys = Object.keys(COPY).filter((k) => slug === k || slug.startsWith(`${k}-`) || k.startsWith(`${slug}-`));
+  keys.sort((a, b) => b.length - a.length);
+  return keys[0] ? COPY[keys[0]] : null;
+}
+
 function pickBySlug(list, slug, n) {
   return list
     .map((item, idx) => ({ item, rank: hash(`${slug}:${idx}`) }))
@@ -1153,12 +1163,18 @@ function pickBySlug(list, slug, n) {
 
 function article(item, index) {
   const kw = item.phrase;
+  const hand = indexedHtml(item);
+  if (hand) return tuneDensity(hand, kw);
   if (item.group === "dong-nam") return tuneDensity(locationHtml(item), kw);
-  const c = COPY[item.slug] || COPY[COPY_ALIAS[item.slug]] || null;
-  if (!c) throw new Error(`Missing COPY for ${item.slug}`);
-  const img = (n) => IMGS[(index + n) % IMGS.length];
+  const c = copyOf(item.slug);
+  if (!c) return tuneDensity(locationHtml(item), kw);
+  const pack = mediaPack(item.slug);
   const alt = ["mặt tiền", "phòng khách", "cầu thang", "bếp", "chi tiết hoàn thiện"];
+  const img = (n) => figureHtml(pack.body[n], `${kw} — ${alt[n]}`);
   const steps = c.steps.map((s, i) => `${i + 1}. ${s}`).join(" ");
+  const notes = pickBySlug(FIELD_NOTES, item.slug, 3);
+  const more = pickBySlug(MORE, `${item.slug}:more`, 5);
+  const focus = KEYWORDS.filter((k) => k.group === item.group && k.slug !== item.slug).slice(0, 2);
 
   const rel = relatedLinks(item);
   const isExtra = Boolean(COPY_KEYWORD_LATER[item.slug]);
@@ -1176,6 +1192,7 @@ function article(item, index) {
 <li><a href="#chi-phi">Chi phí và hợp đồng</a></li>
 <li><a href="#sai-lam">Sai lầm hay gặp</a></li>
 <li><a href="#luu-y">Rủi ro hay gặp</a></li>
+<li><a href="#vi-du">Ví dụ tính tiền năm 2026</a></li>
 <li><a href="#faq">Câu hỏi thường gặp</a></li>
 </ol>
 </nav>
@@ -1185,21 +1202,21 @@ function article(item, index) {
 <p>${esc(c.extra)}</p>
 ${more.map((line) => `<p>${esc(line)}</p>`).join("\n")}
 <p>${esc(notes[0])}</p>
-<p><img src="${img(0)}" alt="${esc(kw)} — ${alt[0]}" /></p>
+${img(0)}
 <h2 id="phu-hop">Khi nào nên triển khai?</h2>
 <p>${esc(c.when)}</p>
 
 <p>Mang sổ hồng / giấy đất, ảnh hiện trạng và số người ở khi gặp KTS. Thiếu thông tin này, ${esc(kw)} chỉ là ước lượng trên giấy.</p>
 ${extraBlocks}
-<p><img src="${img(1)}" alt="${esc(kw)} — khảo sát hiện trạng Việt Dũng Phát" /></p>
+${img(1)}
 <h2 id="quy-trinh">Quy trình làm ${esc(kw)}</h2><p>${esc(steps)}</p>
 <p>Đặt lịch tại <a href="/lien-he">trang liên hệ</a>, xem <a href="/mau-nha">mẫu nhà</a> và <a href="/gioi-thieu">giới thiệu công ty</a>. Đọc thêm <a href="${keywordNewsPath(focus[0])}">${esc(focus[0].phrase)}</a> và <a href="${keywordNewsPath(focus[1])}">${esc(focus[1].phrase)}</a>.</p>
-<p><img src="${img(2)}" alt="${esc(kw)} — ${alt[2]}" /></p>
+${img(2)}
 <h2 id="chi-phi">Chi phí và cách tính</h2>
 <p>${esc(c.cost)}</p>
 <p>Đối chiếu <a href="/bao-gia">bảng giá xây dựng Việt Dũng Phát</a>. Nội thất xưởng xem <a href="/san-pham">combo nội thất</a>.</p>
 
-<p><img src="${img(3)}" alt="Báo giá ${esc(kw)} minh bạch 2026" /></p>
+${img(3)}
 <h2 id="luu-y">Rủi ro khi làm ${esc(kw)}</h2>
 <p>Chốt phạm vi, vật tư và cách tính m² trước khi tạm ứng lớn. Giấy phép, PCCC, an toàn lao động không bỏ. Tra cứu thủ tục tại <a href="https://dichvucong.gov.vn">Cổng Dịch vụ công Quốc gia</a>.</p>
 ${
@@ -1208,6 +1225,9 @@ ${
     : ""
 }
 <p>Bài cùng cụm: ${rel}.</p>
+${img(4)}
+${exampleMoneyHtml(item)}
+${figureHtml(pack.body[5] || pack.cover, `${kw} — mẫu nhà tham khảo`)}
 <h2 id="faq">Câu hỏi thường gặp về ${esc(kw)}</h2><h3>${esc(c.faq[0])}</h3>
 <p>${esc(c.faq[1])}</p>
 <h3>Cần mang gì khi hỏi ${esc(kw)}?</h3>
@@ -1224,5 +1244,5 @@ for (let i = 0; i < KEYWORDS.length; i++) {
 
 writeFileSync(new URL("../src/data/keyword-articles.json", import.meta.url), JSON.stringify(out));
 const words = Object.values(out).map((h) => h.replace(/<[^>]+>/g, " ").trim().split(/\s+/).length);
-const missing = KEYWORDS.filter((k) => k.group !== "dong-nam" && !COPY[k.slug] && !COPY[COPY_ALIAS[k.slug]]).map((k) => k.slug);
+const missing = KEYWORDS.filter((k) => k.group !== "dong-nam" && !copyOf(k.slug)).map((k) => k.slug);
 console.log("articles", Object.keys(out).length, "minWords", Math.min(...words), "maxWords", Math.max(...words), "missing", missing.length ? missing : "none");

@@ -2,7 +2,8 @@ import { writeFileSync } from "node:fs";
 import data from "../src/data/content.json" with { type: "json" };
 import articles from "../src/data/keyword-articles.json" with { type: "json" };
 import { KEYWORDS, keywordNewsSlug } from "../src/data/keywords.js";
-import { exactKeywordTitle, locationMeta } from "./location-articles.mjs";
+import { exactKeywordTitle, locationMeta, mediaPack } from "./location-articles.mjs";
+import { indexedMeta } from "./indexed-articles.mjs";
 
 const reserved = new Set([
   "gioi-thieu",
@@ -62,10 +63,11 @@ const posts = KEYWORDS.map((item, index) => {
   const slug = newsSlug(item);
   const html = articles[item.slug];
   if (!html) throw new Error(`Missing article HTML for ${item.slug}`);
+  const hand = indexedMeta(item);
   const area = item.group === "dong-nam" ? locationMeta(item) : null;
-  const seoTitle = area?.title || exactKeywordTitle(item.phrase);
+  const seoTitle = hand?.title || area?.title || exactKeywordTitle(item.phrase);
   const title = seoTitle;
-  const desc = area?.desc || seoDescOf(item.phrase, html);
+  const desc = hand?.desc || area?.desc || seoDescOf(item.phrase, html);
   const related = area?.keywords || KEYWORDS.filter((k) => k.group === item.group && k.slug !== item.slug)
     .slice(0, 2)
     .map((k) => k.phrase)
@@ -76,7 +78,7 @@ const posts = KEYWORDS.map((item, index) => {
     source: "keyword",
     group: item.group,
     title,
-    image: area?.image || item.image,
+    image: hand?.image || area?.image || mediaPack(item.slug).cover,
     imageAlt: item.phrase,
     date: dateOf(index),
     html,
@@ -86,7 +88,7 @@ const posts = KEYWORDS.map((item, index) => {
     seoTitle,
     seoDesc: desc,
     desc,
-    faqs: area?.faqs || item.faqs,
+    faqs: hand?.faqs || area?.faqs || item.faqs,
   };
 });
 
