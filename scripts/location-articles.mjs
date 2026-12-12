@@ -40,7 +40,7 @@ export function mediaPack(slug) {
   const picked = [];
   const used = new Set();
   let i = 0;
-  while (picked.length < 7 && i < pool.length) {
+  while (picked.length < 9 && i < pool.length) {
     const src = pool[(start + i * 17) % pool.length];
     if (!used.has(src)) {
       used.add(src);
@@ -48,7 +48,7 @@ export function mediaPack(slug) {
     }
     i += 1;
   }
-  return { cover: picked[0], body: picked.slice(1, 7) };
+  return { cover: picked[0], body: picked.slice(1, 9) };
 }
 
 function esc(s) {
@@ -59,9 +59,44 @@ function esc(s) {
     .replace(/"/g, "&quot;");
 }
 
-export function figureHtml(src, alt) {
-  const caption = esc(alt);
-  return `<figure class="article-shot"><img src="${src}" alt="${caption}" width="1200" height="800" loading="lazy" /><figcaption>${caption}</figcaption></figure>`;
+export function prettyPhrase(kw) {
+  let s = String(kw || "").trim();
+  if (!s) return s;
+  s = s.charAt(0).toUpperCase() + s.slice(1);
+  const names = [
+    ["vinhomes grand park", "Vinhomes Grand Park"],
+    ["tp.hcm", "TP.HCM"],
+    ["tphcm", "TPHCM"],
+    ["long bình tân", "Long Bình Tân"],
+    ["tân đông hiệp", "Tân Đông Hiệp"],
+    ["tăng nhơn phú", "Tăng Nhơn Phú"],
+    ["long trường", "Long Trường"],
+    ["long phước", "Long Phước"],
+    ["long thành", "Long Thành"],
+    ["nhơn trạch", "Nhơn Trạch"],
+    ["trảng bom", "Trảng Bom"],
+    ["phước long", "Phước Long"],
+    ["linh xuân", "Linh Xuân"],
+    ["trường thọ", "Trường Thọ"],
+    ["hiệp phú", "Hiệp Phú"],
+    ["đông hòa", "Đông Hòa"],
+    ["an bình", "An Bình"],
+    ["biên hòa", "Biên Hòa"],
+    ["bình dương", "Bình Dương"],
+    ["đồng nai", "Đồng Nai"],
+    ["thủ đức", "Thủ Đức"],
+    ["quận 9", "Quận 9"],
+    ["dĩ an", "Dĩ An"],
+  ];
+  for (const [from, to] of names) s = s.replace(new RegExp(from, "gi"), to);
+  return s;
+}
+
+export function figureHtml(src, alt, caption) {
+  const rawAlt = String(alt || "");
+  const visible = String(caption || (rawAlt.includes("—") ? rawAlt.split("—").pop() : rawAlt)).trim();
+  const shown = visible ? visible.charAt(0).toUpperCase() + visible.slice(1) : "";
+  return `<figure class="article-shot"><img src="${src}" alt="${esc(rawAlt)}" width="1200" height="800" loading="lazy" /><figcaption>${esc(shown)}</figcaption></figure>`;
 }
 
 function words(s) {
@@ -327,7 +362,7 @@ const PLACES = [
     facts: [
       "Dĩ An giáp TP Thủ Đức nhưng là đất Bình Dương. Hai nhà cách một con đường có thể khác nơi nộp phép, khác lệ phí và khác cách ghi số tầng.",
       "Nhiều khu san từ ruộng. Sau mưa, nước ngầm lên chân tường. Chống thấm sàn trệt và cổ móng phải có sẵn trong bảng khối lượng.",
-      "Mặt tiền phố biến thường 4–5 m, sâu 14–20 m. Cầu thang và giếng trời quyết định phòng giữa nhà có ở được hay chỉ để chứa đồ.",
+      "Mặt tiền phổ biến thường 4–5 m, sâu 14–20 m. Cầu thang và giếng trời quyết định phòng giữa nhà có ở được hay chỉ để chứa đồ.",
       "Xe ben đi được một số trục rồi dừng ở miệng hẻm. Từ đó vào thửa là bơm hoặc ba gác. Đo miệng hẻm bằng thước, không đo trên ảnh.",
       "Nhà vừa ở vừa cho thuê rất phổ biến. Tầng trệt để xe hay ngăn phòng phải chốt trước khi đổ cột, vì dầm không dịch được.",
       "Tường chung với nhà cũ cần ảnh hiện trạng trước ngày đào. Nứt có sẵn mà không chụp sẽ thành tranh chấp khi công trình đã lên tầng.",
@@ -868,7 +903,7 @@ const JOBS = [
     id: "tret-2",
     test: /1 trệt 2 lầu/,
     blurb: "Một trệt hai lầu là ba sàn. Cầu thang và giếng trời phải thông suốt, không phải thêm một cái lầu cho đủ.",
-    opener: "Nhà một trệt hai lầu là dạng phố biến phổ biến: ba sàn, một cầu thang, và nhu cầu lấy sáng cho tầng giữa.",
+    opener: "Nhà một trệt hai lầu là dạng nhà phố phổ biến: ba sàn, một cầu thang, và nhu cầu lấy sáng cho tầng giữa.",
     when: "Hợp gia đình ba thế hệ nếu mỗi tầng có vệ sinh hoặc có cách đi không cắt phòng. Chốt việc này trên mặt bằng.",
     tech: "Tầng giữa thường tối nếu giếng trời dừng ở tầng hai. Mặt cắt phải thể hiện giếng đi đến đâu.",
     fit: "Ba sàn nhân đơn giá mới ra tiền xây. Cộng móng, mái, ban công. Đừng lấy giá một sàn rồi nhân cảm tính.",
@@ -896,7 +931,7 @@ const JOBS = [
     id: "ba-tang",
     test: /3 tầng/,
     blurb: "Nhà ba tầng là ba sàn cộng mái. Móng và phép phải đúng ba tầng từ đầu.",
-    opener: "Xây nhà ba tầng là quy mô phố biến hay gặp: đủ phòng cho gia đình, vẫn phải tính giếng trời và móng cho đủ tải.",
+    opener: "Xây nhà ba tầng là quy mô phổ biến hay gặp: đủ phòng cho gia đình, vẫn phải tính giếng trời và móng cho đủ tải.",
     when: "Chọn khi hai tầng không đủ phòng và phép cho ba tầng. Nếu định thêm tầng nữa trong vài năm, nói trước để móng và cột không làm thiếu.",
     tech: "Sàn nào cũng cần vệ sinh hoặc đường đi hợp lý. Đẩy tất cả vệ sinh về một tầng cho rẻ đường ống sẽ làm nhà khó ở.",
     fit: "Ảnh thép trước mỗi lần đổ sàn. Ba lần đổ là ba lần kiểm tra, không chỉ kiểm tra sàn trệt.",
@@ -1253,11 +1288,11 @@ export function locationFaqs(item) {
   return [
     { q: job.faqQ, a: job.faqA },
     {
-      q: `Khảo sát ${kw} cần mang gì?`,
+      q: `Khảo sát ${prettyPhrase(kw)} cần mang gì?`,
       a: `Mang sổ hoặc ảnh hiện trạng, kích thước mặt tiền và bề ngang miệng hẻm tại ${place.name}. Chưa đủ số liệu thì chưa có dự toán đáng ký.`,
     },
     {
-      q: `${cap(kw)} chốt giá lúc nào?`,
+      q: `${prettyPhrase(kw)} chốt giá lúc nào?`,
       a: `Sau buổi đo đất. Mốc mét vuông năm 2026 chỉ để đối chiếu; móng, hẻm và phép được ghi thành dòng riêng.`,
     },
   ];
@@ -1299,8 +1334,8 @@ export function exampleMoneyHtml(item) {
   const area = w * d * floors;
   const tho = area * 3_950_000;
   const tron = area * 5_950_000;
-  const kw = item.phrase;
-  return `<h2 id="vi-du">Ví dụ tính tiền ${esc(kw)} năm 2026</h2>
+  const label = prettyPhrase(item.phrase);
+  return `<section class="price-example"><h2 id="vi-du">Ví dụ tính tiền năm 2026</h2>
 <p>Minh họa nhà ${w}×${d} m, ${floors} sàn ở: khoảng ${area} m² sàn. Nhân mốc phần thô 3.950.000đ/m² ra khoảng ${vnd(tho)} tiền sàn. Nhân mốc trọn gói 5.950.000đ/m² ra khoảng ${vnd(tron)} tiền sàn. Chưa gồm móng cọc, bơm hẻm, giấy phép và nội thất xưởng.</p>
 <table>
 <thead><tr><th>Gói</th><th>Mốc 2026</th><th>Minh họa ${w}×${d}, ${floors} sàn</th></tr></thead>
@@ -1309,11 +1344,43 @@ export function exampleMoneyHtml(item) {
 <tr><td>Trọn gói</td><td>5.950.000đ/m²</td><td>${vnd(tron)}</td></tr>
 </tbody>
 </table>
-<p>Hai phép nhân chỉ để hình dung ${esc(kw)}. Giá ký ra sau khi đo đất, miệng hẻm và cách tính mét vuông.</p>`;
+<p>Hai phép nhân chỉ để hình dung ${esc(label)}. Giá ký ra sau khi đo đất, miệng hẻm và cách tính mét vuông.</p></section>`;
+}
+
+export function deepenHtml(item, shots = []) {
+  const label = prettyPhrase(item.phrase);
+  const place = placeOf(item.phrase);
+  const kw = esc(label);
+  const where = esc(place.name);
+  const shot = (n, caption) => (shots[n] ? figureHtml(shots[n], `${label} — ${caption}`) : "");
+  return `<h2 id="ho-so">${kw}: hồ sơ trước khi tạm ứng</h2>
+<p>Trước khi ký ${kw}, gia chủ nên đọc bản vẽ cùng bảng khối lượng, không chỉ một số mét vuông. ${where} có hẻm, nền và giấy tờ riêng. Việt Dũng Phát đo mặt tiền, chiều sâu, miệng hẻm và tường chung, rồi mới chốt móng.</p>
+<p>Ảnh gửi qua điện thoại giúp hình dung hướng nhà. Ảnh không thay thước tại đất. Lô nở hậu hoặc thóp hậu phải đo đủ bốn cạnh, kẻo phòng trên lệch phòng dưới.</p>
+${shot(0, "mặt bằng và lối vào")}
+<p>Hợp đồng ${kw} ghi cách tính sàn: tim tường hay thông thủy, tum và ban công có tính hay không. Móng cọc, bơm bê tông, vận chuyển hẻm, giấy phép và nội thất xưởng để ở phụ lục. Mốc năm 2026 là phần thô 3.950.000đ/m² và trọn gói 5.950.000đ/m², chỉ để đối chiếu.</p>
+<p>Giấy phép phải khớp sổ và quy hoạch đang dùng. Bản vẽ đẹp nhưng sai chỉ giới sẽ bị trả. Không đào móng khi hồ sơ chưa duyệt. Tum và ban công đối chiếu khoảng lùi thực tế.</p>
+<h2 id="nhat-ky">Nhật ký và nghiệm thu</h2>
+<p>Nhật ký ${kw} gồm ảnh thép trước khi đổ, biên bản chống thấm khu ướt và tên người giám sát. Mỗi sàn một bộ ảnh, ghi ngày. Gia chủ không cần có mặt cả ngày, nhưng nên xem mốc móng, sàn tầng 1 và nghiệm thu hoàn thiện.</p>
+${shot(1, "thép sàn trước khi đổ")}
+<p>Nhà liền kề cần biên bản hiện trạng trước ngày đào. Chụp vết nứt cũ, mái tôn bên cạnh và lối đi chung. ${where} thường sát nhà hàng xóm. Không có biên bản thì vết nứt cũ dễ bị đẩy cho đội mới.</p>
+<p>Tiến độ ghi cách xử lý ngày mưa, không ghi một ngày cố định cho có. Sơn ngoài và chống thấm mái dừng khi tường ẩm. Bê tông tươi phải tới công trường đúng giờ, không để nắng làm mất độ sụt.</p>
+<p>Xe bơm không chặn cả hẻm vào giờ tan tầm. Người hướng dẫn xe đứng tại miệng hẻm. Việc này ghi trong biện pháp thi công của ${kw}, không hứa miệng với tổ dân phố.</p>
+<h2 id="vat-tu">Vật tư, thanh toán và bàn giao</h2>
+<p>Vật tư ${kw} duyệt một lần, có tên hãng thép, mác bê tông, loại gạch và sơn. Đổi sau khi hàng về thì lập phụ lục chênh lệch. Câu “đồ tốt” không đối chiếu được lúc nghiệm thu.</p>
+<p>Thanh toán theo đợt móng, thân, mái và hoàn thiện. Giữ 5–10% đến khi hết lỗi nhỏ. Tạm ứng một khoản lớn trước khi có móng thì mất đòn bẩy khi cần sửa sai. Mỗi đợt đối chiếu khối lượng đã làm.</p>
+<p>So hai báo giá ${kw} chỉ đúng khi cùng năm, cùng cách đo và cùng danh mục đã gồm hay chưa gồm. Giá thấp hơn nhiều mà hợp đồng một trang thường cắt móng, chống thấm hoặc vận chuyển. Đó là những chỗ đội tiền sau này.</p>
+<p>Khi nhận nhà, kiểm tra độ dốc nhà vệ sinh, thoát nước sân thượng, cửa đóng khít và aptomat tách bếp, điều hòa, ổ cắm. ${esc(place.risk)}</p>
+<p>Điện nước âm chụp trước khi tô tường. Ống dốc ngược phải sửa lúc còn thô, không đục nền sau khi lát. ${kw} chỉ bàn giao khi các mối này có ảnh trong nhật ký.</p>
+<p>Hotline 098.4444.504. Văn phòng 942/2/7 Kha Vạn Cân, Trường Thọ, Thủ Đức. Đặt lịch khảo sát ${kw} khi đã có sổ hoặc ảnh hiện trạng, kích thước mặt tiền và bề ngang miệng hẻm.</p>
+<p>Cầu thang và giếng trời chốt trên mặt cắt trước khi đổ sàn. Bậc quá dốc hoặc giếng dừng giữa chừng khiến phòng giữa nhà phải bật đèn ban ngày. ${kw} không cắt giếng trời chỉ để thêm một phòng tối.</p>
+<p>Chống thấm vệ sinh ngâm nước trước khi lát. Sân thượng có lớp chống thấm và thoát nước, không quét một lượt cho có. Bỏ bước này thì trần tầng dưới thấm sau mùa mưa.</p>
+<p>Bảo hành ${kw} ghi từng việc: chống thấm, nứt kết cấu, cửa và thiết bị. Một câu “bảo hành 12 tháng” không nói được việc nào được sửa. Biên bản bàn giao kèm danh mục còn lại.</p>
+<p>Mái tôn và mái bê tông khác nhau về ồn mưa, về nóng và về cách chống thấm. ${kw} chọn một kiểu rồi tính đủ phụ kiện, không đổi mái sau khi đã đổ giằng.</p>`;
 }
 
 export function locationHtml(item) {
   const kw = item.phrase;
+  const label = prettyPhrase(kw);
   const place = placeOf(item.phrase);
   const job = { ...jobOf(item.phrase), ...(variantOf(item.phrase) || {}) };
   const facts = pickN(place.facts, item.slug, Math.min(5, place.facts.length));
@@ -1322,29 +1389,32 @@ export function locationHtml(item) {
   const pack = mediaPack(item.slug);
   const related = relatedItems(item);
   const faqs = locationFaqs(item);
-  const steps = job.steps.map((step, i) => `${i + 1}. ${step}`).join(" ");
-  const img = (n) => figureHtml(pack.body[n], `${kw} — ${ALT[n]}`);
+  const stepList = `<ol class="work-steps">${job.steps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>`;
+  const img = (n) => figureHtml(pack.body[n], `${label} — ${ALT[n]}`);
   const leadWords = words(`${job.opener} ${facts[0]}`);
   const leadCut = leadWords.length > 100 ? Math.ceil(leadWords.length / 2) : leadWords.length;
-  const lead = `<p><strong>${esc(kw)}</strong> — ${esc(leadWords.slice(0, leadCut).join(" "))}</p>${
+  const lead = `<p class="lead"><strong>${esc(label)}</strong> — ${esc(leadWords.slice(0, leadCut).join(" "))}</p>${
     leadCut < leadWords.length ? `\n<p>${esc(leadWords.slice(leadCut).join(" "))}</p>` : ""
   }`;
 
   return `${lead}
 <nav class="toc"><strong>Mục lục</strong>
 <ol>
-<li><a href="#tong-quan">${esc(kw)}: ${esc(place.h2)}</a></li>
+<li><a href="#tong-quan">${esc(label)}</a></li>
 <li><a href="#ky-thuat">${esc(place.techH2)}</a></li>
 <li><a href="#phu-hop">Khi nào nên làm</a></li>
 <li><a href="#quy-trinh">Quy trình tại Việt Dũng Phát</a></li>
-<li><a href="#chi-phi">Chi phí và hợp đồng</a></li>
+<li><a href="#chi-phi">Chi phí</a></li>
 <li><a href="#sai-lam">Sai lầm hay gặp</a></li>
 <li><a href="#luu-y">Rủi ro tại hiện trường</a></li>
 <li><a href="#vi-du">Ví dụ tính tiền năm 2026</a></li>
+<li><a href="#ho-so">Hồ sơ trước khi tạm ứng</a></li>
+<li><a href="#nhat-ky">Nhật ký và nghiệm thu</a></li>
+<li><a href="#vat-tu">Vật tư và bàn giao</a></li>
 <li><a href="#faq">Câu hỏi thường gặp</a></li>
 </ol>
 </nav>
-<h2 id="tong-quan">${esc(kw)}: ${esc(place.h2)}</h2>
+<h2 id="tong-quan">${esc(place.h2.charAt(0).toUpperCase() + place.h2.slice(1))}</h2>
 ${p(facts[1])}
 ${p(job.when)}
 ${img(0)}
@@ -1358,10 +1428,10 @@ ${img(1)}
 ${p(job.fit)}
 ${img(2)}
 <h2 id="quy-trinh">Quy trình làm việc</h2>
-${p(steps)}
-<p>Công ty TNHH Kiến trúc Xây dựng Việt Dũng Phát thành lập năm 2014, nhận khảo sát, thiết kế và thi công nhà ở. Đặt lịch tại <a href="/lien-he">trang liên hệ</a>, xem <a href="/mau-nha">mẫu nhà</a>, <a href="/bao-gia">bảng giá</a> và <a href="/gioi-thieu">giới thiệu công ty</a>. Bài liên quan: <a href="${keywordNewsPath(related[0])}">${esc(related[0].phrase)}</a>, <a href="${keywordNewsPath(related[1])}">${esc(related[1].phrase)}</a>.</p>
+${stepList}
+<p>Công ty TNHH Kiến trúc Xây dựng Việt Dũng Phát thành lập năm 2014, nhận khảo sát, thiết kế và thi công nhà ở. Đặt lịch tại <a href="/lien-he">trang liên hệ</a>, xem <a href="/mau-nha">mẫu nhà</a>, <a href="/bao-gia">bảng giá</a> và <a href="/gioi-thieu">giới thiệu công ty</a>. Bài liên quan: <a href="${keywordNewsPath(related[0])}">${esc(prettyPhrase(related[0].phrase))}</a>, <a href="${keywordNewsPath(related[1])}">${esc(prettyPhrase(related[1].phrase))}</a>.</p>
 ${img(3)}
-<h2 id="chi-phi">${esc(kw)} và cách tính tiền</h2>
+<h2 id="chi-phi">Chi phí và hợp đồng</h2>
 ${p(`${job.cost} ${place.costNote}`)}
 ${p(facts[4])}
 ${img(4)}
@@ -1374,7 +1444,8 @@ ${p(notes[2])}
 ${p(facts[3])}
 <p>Đối chiếu thủ tục tại <a href="https://dichvucong.gov.vn/">Cổng Dịch vụ công quốc gia</a>. Văn phòng 942/2/7 Kha Vạn Cân, Trường Thọ, Thủ Đức. Hotline 098.4444.504. Giữ 5–10% giá trị đến khi hết lỗi nhỏ.</p>
 ${exampleMoneyHtml(item)}
-${figureHtml(pack.body[5] || pack.cover, `${kw} — mẫu nhà tham khảo hiện trường`)}
+${figureHtml(pack.body[5] || pack.cover, `${label} — mẫu nhà tham khảo hiện trường`)}
+${deepenHtml(item, [pack.body[6], pack.body[7]])}
 <h2 id="faq">Câu hỏi thường gặp</h2>
-${faqs.map((f) => `<h3>${esc(f.q)}</h3>\n${p(f.a)}`).join("\n")}`;
+${faqs.map((f) => `<div class="faq-item"><h3>${esc(f.q)}</h3>\n${p(f.a)}</div>`).join("\n")}`;
 }

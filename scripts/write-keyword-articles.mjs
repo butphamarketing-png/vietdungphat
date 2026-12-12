@@ -3,7 +3,7 @@ import { KEYWORDS, keywordNewsPath } from "../src/data/keywords.js";
 
 import { COPY_EXTRA } from "./keyword-copy-extra.mjs";
 import { COPY_BATCH3 } from "./keyword-copy-batch3.mjs";
-import { exampleMoneyHtml, figureHtml, hash, locationHtml, mediaPack } from "./location-articles.mjs";
+import { deepenHtml, exampleMoneyHtml, figureHtml, hash, locationHtml, mediaPack, prettyPhrase } from "./location-articles.mjs";
 import { indexedHtml } from "./indexed-articles.mjs";
 
 const COPY_KEYWORD_LATER = { ...COPY_EXTRA, ...COPY_BATCH3 };
@@ -1009,7 +1009,7 @@ function tuneDensity(html, kw) {
     ["chi-phi", `Đơn giá m² chỉ là mốc; từng hồ sơ <strong>${esc(kw)}</strong> vẫn đo lại móng, số tầng, hẻm.`],
     ["sai-lam", `Hợp đồng nên ghi rõ phạm vi <strong>${esc(kw)}</strong>, vật tư và cách tính m² trước khi tạm ứng.`],
     ["luu-y", `Gia chủ nên xem công trình đang làm trước khi chốt <strong>${esc(kw)}</strong>.`],
-    ["phu-hop", `Khảo sát <strong>${esc(kw)}</strong> tại TP.HCM theo lịch; mang sổ hồng hoặc ảnh hiện trạng nếu có.`],
+    ["phu-hop", `Khảo sát <strong>${esc(kw)}</strong> theo lịch đã hẹn; mang sổ hồng hoặc ảnh hiện trạng nếu có.`],
     ["quy-trinh", `Việt Dũng Phát gửi dự toán và tiến độ cho <strong>${esc(kw)}</strong> sau khi đo hiện trạng.`],
     ["ky-thuat", `Nhật ký hiện trường giúp đối chiếu <strong>${esc(kw)}</strong> khi nghiệm thu hạng mục ẩn.`],
     ["faq", `Hotline 098.4444.504 nếu cần trao đổi tiến độ <strong>${esc(kw)}</strong>.`],
@@ -1022,12 +1022,7 @@ function tuneDensity(html, kw) {
     const n = countKw(out, kw);
     const d = words ? (n / words) * 100 : 0;
     if (d >= 1.05 && d <= 1.45) break;
-    if (d > 1.45) {
-      const next = replaceLastTextKw(out, kw, "hạng mục này");
-      if (next === out) break;
-      out = next;
-      continue;
-    }
+    if (d > 1.45) break;
     if (pad >= pads.length) break;
     out = insertAfterId(out, pads[pad][0], pads[pad][1]);
     pad += 1;
@@ -1169,9 +1164,10 @@ function article(item, index) {
   const c = copyOf(item.slug);
   if (!c) return tuneDensity(locationHtml(item), kw);
   const pack = mediaPack(item.slug);
+  const label = prettyPhrase(kw);
   const alt = ["mặt tiền", "phòng khách", "cầu thang", "bếp", "chi tiết hoàn thiện"];
-  const img = (n) => figureHtml(pack.body[n], `${kw} — ${alt[n]}`);
-  const steps = c.steps.map((s, i) => `${i + 1}. ${s}`).join(" ");
+  const img = (n) => figureHtml(pack.body[n], `${label} — ${alt[n]}`);
+  const stepList = `<ol class="work-steps">${c.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`;
   const notes = pickBySlug(FIELD_NOTES, item.slug, 3);
   const more = pickBySlug(MORE, `${item.slug}:more`, 5);
   const focus = KEYWORDS.filter((k) => k.group === item.group && k.slug !== item.slug).slice(0, 2);
@@ -1182,10 +1178,10 @@ function article(item, index) {
     ? `<p>Trên hiện trường ${esc(kw)}, Việt Dũng Phát ghi nhật ký đổ sàn, ảnh thép trước khi bê tông, và biên bản chống thấm nhà vệ sinh — gia chủ không cần có mặt cả ngày nhưng nên tham gia các mốc móng, đổ sàn tầng 1 và nghiệm thu hoàn thiện.</p>
 <p>So sánh báo giá cho ${esc(kw)}: yêu cầu cùng một quy ước đo m², cùng danh mục vật tư và cùng phạm vi thô hay trọn gói. Hai file dự toán lệch nhau thường do một bên bỏ chống thấm, cửa hoặc mái tum. Đối chiếu mốc niêm yết trên <a href="/bao-gia">trang báo giá</a> trước khi cọc.</p>`
     : "";
-  const html = `<p><strong>${esc(kw)}</strong> — ${esc(c.lead)}</p>
+  const html = `<p class="lead"><strong>${esc(label)}</strong> — ${esc(c.lead)}</p>
 <nav class="toc"><strong>Mục lục</strong>
 <ol>
-<li><a href="#tong-quan">${esc(kw)}: việc cần hiểu</a></li>
+<li><a href="#tong-quan">${esc(label)}</a></li>
 <li><a href="#ky-thuat">Kỹ thuật và hiện trường</a></li>
 <li><a href="#phu-hop">Khi nào nên làm</a></li>
 <li><a href="#quy-trinh">Quy trình tại Việt Dũng Phát</a></li>
@@ -1193,10 +1189,13 @@ function article(item, index) {
 <li><a href="#sai-lam">Sai lầm hay gặp</a></li>
 <li><a href="#luu-y">Rủi ro hay gặp</a></li>
 <li><a href="#vi-du">Ví dụ tính tiền năm 2026</a></li>
+<li><a href="#ho-so">Hồ sơ trước khi tạm ứng</a></li>
+<li><a href="#nhat-ky">Nhật ký và nghiệm thu</a></li>
+<li><a href="#vat-tu">Vật tư và bàn giao</a></li>
 <li><a href="#faq">Câu hỏi thường gặp</a></li>
 </ol>
 </nav>
-<h2 id="tong-quan">${esc(kw)}: việc cần hiểu</h2>
+<h2 id="tong-quan">Việc cần hiểu</h2>
 <p>${esc(c.gist)}</p>
 <h2 id="ky-thuat">Kỹ thuật và hiện trường</h2>
 <p>${esc(c.extra)}</p>
@@ -1209,15 +1208,15 @@ ${img(0)}
 <p>Mang sổ hồng / giấy đất, ảnh hiện trạng và số người ở khi gặp KTS. Thiếu thông tin này, ${esc(kw)} chỉ là ước lượng trên giấy.</p>
 ${extraBlocks}
 ${img(1)}
-<h2 id="quy-trinh">Quy trình làm ${esc(kw)}</h2><p>${esc(steps)}</p>
-<p>Đặt lịch tại <a href="/lien-he">trang liên hệ</a>, xem <a href="/mau-nha">mẫu nhà</a> và <a href="/gioi-thieu">giới thiệu công ty</a>. Đọc thêm <a href="${keywordNewsPath(focus[0])}">${esc(focus[0].phrase)}</a> và <a href="${keywordNewsPath(focus[1])}">${esc(focus[1].phrase)}</a>.</p>
+<h2 id="quy-trinh">Quy trình làm việc</h2>${stepList}
+<p>Đặt lịch tại <a href="/lien-he">trang liên hệ</a>, xem <a href="/mau-nha">mẫu nhà</a> và <a href="/gioi-thieu">giới thiệu công ty</a>. Đọc thêm <a href="${keywordNewsPath(focus[0])}">${esc(prettyPhrase(focus[0].phrase))}</a> và <a href="${keywordNewsPath(focus[1])}">${esc(prettyPhrase(focus[1].phrase))}</a>.</p>
 ${img(2)}
 <h2 id="chi-phi">Chi phí và cách tính</h2>
 <p>${esc(c.cost)}</p>
 <p>Đối chiếu <a href="/bao-gia">bảng giá xây dựng Việt Dũng Phát</a>. Nội thất xưởng xem <a href="/san-pham">combo nội thất</a>.</p>
 
 ${img(3)}
-<h2 id="luu-y">Rủi ro khi làm ${esc(kw)}</h2>
+<h2 id="luu-y">Rủi ro cần chốt trước</h2>
 <p>Chốt phạm vi, vật tư và cách tính m² trước khi tạm ứng lớn. Giấy phép, PCCC, an toàn lao động không bỏ. Tra cứu thủ tục tại <a href="https://dichvucong.gov.vn">Cổng Dịch vụ công Quốc gia</a>.</p>
 ${
   isExtra
@@ -1227,11 +1226,12 @@ ${
 <p>Bài cùng cụm: ${rel}.</p>
 ${img(4)}
 ${exampleMoneyHtml(item)}
-${figureHtml(pack.body[5] || pack.cover, `${kw} — mẫu nhà tham khảo`)}
-<h2 id="faq">Câu hỏi thường gặp về ${esc(kw)}</h2><h3>${esc(c.faq[0])}</h3>
-<p>${esc(c.faq[1])}</p>
-<h3>Cần mang gì khi hỏi ${esc(kw)}?</h3>
-<p>Sổ hoặc ảnh hiện trạng, kích thước mặt tiền và bề ngang hẻm. Chưa đủ số liệu thì chưa có dự toán đáng ký.</p>`;
+${figureHtml(pack.body[5] || pack.cover, `${label} — mẫu nhà tham khảo`)}
+${deepenHtml(item, [pack.body[6], pack.body[7]])}
+<h2 id="faq">Câu hỏi thường gặp</h2><div class="faq-item"><h3>${esc(c.faq[0])}</h3>
+<p>${esc(c.faq[1])}</p></div>
+<div class="faq-item"><h3>Cần mang gì khi hỏi ${esc(label)}?</h3>
+<p>Sổ hoặc ảnh hiện trạng, kích thước mặt tiền và bề ngang hẻm. Chưa đủ số liệu thì chưa có dự toán đáng ký.</p></div>`;
 
   return tuneDensity(html, kw);
 }
