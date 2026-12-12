@@ -1349,7 +1349,11 @@ export function exampleMoneyHtml(item) {
 
 export function deepenHtml(item, shots = []) {
   const label = prettyPhrase(item.phrase);
-  const place = placeOf(item.phrase);
+  const matched = PLACES.find((row) => row.test.test(String(item.phrase).toLowerCase()));
+  const place = matched || {
+    name: "thửa đất cần xây",
+    risk: "Mỗi thửa một kiểu hẻm và một kiểu nền. Không lấy nhà bên làm chuẩn để vẽ theo.",
+  };
   const kw = esc(label);
   const where = esc(place.name);
   const shot = (n, caption) => (shots[n] ? figureHtml(shots[n], `${label} — ${caption}`) : "");
