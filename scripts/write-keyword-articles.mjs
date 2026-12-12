@@ -1004,6 +1004,17 @@ function insertAfterId(html, id, para) {
   return `${html.slice(0, close + 4)}\n<p>${para}</p>${html.slice(close + 4)}`;
 }
 
+function splitLong(html) {
+  return String(html).replace(/<p(\s[^>]*)?>([\s\S]*?)<\/p>/gi, (full, attrs, inner) => {
+    if (/<[a-z]/i.test(inner)) return full;
+    const words = inner.trim().split(/\s+/).filter(Boolean);
+    if (words.length <= 110) return full;
+    const mid = Math.ceil(words.length / 2);
+    const open = `<p${attrs || ""}>`;
+    return `${open}${words.slice(0, mid).join(" ")}</p>\n${open}${words.slice(mid).join(" ")}</p>`;
+  });
+}
+
 function tuneDensity(html, kw) {
   const pads = [
     ["chi-phi", `Đơn giá m² chỉ là mốc; từng hồ sơ <strong>${esc(kw)}</strong> vẫn đo lại móng, số tầng, hẻm.`],
@@ -1015,7 +1026,7 @@ function tuneDensity(html, kw) {
     ["faq", `Hotline 098.4444.504 nếu cần trao đổi tiến độ <strong>${esc(kw)}</strong>.`],
     ["tong-quan", `Phụ lục đá, mái, thang máy không gộp chung nếu chưa thống nhất trong gói <strong>${esc(kw)}</strong>.`],
   ];
-  let out = html;
+  let out = splitLong(html);
   let pad = 0;
   for (let i = 0; i < 16; i++) {
     const words = textOf(out).split(/\s+/).filter(Boolean).length;

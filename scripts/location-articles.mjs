@@ -275,9 +275,15 @@ function foldTitle(s) {
 function finishTitle(head, kw, fact) {
   let clause = titleAction(kw);
   if (fact && clause === "khảo sát công trình trước khi báo giá năm 2026") clause = fact;
+  if (/^(đo|xem|đối chiếu|chốt|làm|ốp|ghi|khảo sát|duyệt|đọc|tính|lấy|báo|nộp|khoan|hỏi|tránh|lập|sơn)\b/.test(clause)) {
+    clause = `nên ${clause}`;
+  }
+  if (/^nên đo\b/.test(clause)) clause = clause.replace("nên đo", "nên đo thực tế");
+  else if (/^nên xem\b/.test(clause) && !/thực tế/.test(clause)) clause = clause.replace("nên xem", "nên xem thực tế");
+  if (!/\d/.test(`${head} ${clause}`)) clause = `${clause} năm 2026`;
   let title = `${head}: ${clause}`;
   const halfHas = () => foldTitle(title.slice(0, Math.ceil(title.length / 2))).includes(foldTitle(kw));
-  if (!halfHas()) title = `${head}: ${clause}. Khảo sát năm 2026`;
+  if (!halfHas()) title = `${head}: ${clause}`;
   return title;
 }
 
@@ -642,6 +648,22 @@ const PLACES = [
       "Hẻm quyết định bê tông bơm hay xe bồn. Ảnh mặt tiền không thể hiện chiều rộng chỗ đặt máy bơm.",
       "Nhà cũ nâng tầng phải đủ hai điều: phép cho phép thêm tầng, và móng chịu được. Có một trong hai thì chưa làm.",
       "Mùa mưa Thủ Đức làm trễ sơn ngoài và chống thấm mái. Tiến độ ghi cách xử lý ngày mưa, không ghi một ngày cố định cho có.",
+    ],
+  },
+  {
+    test: /tphcm|tp\.hcm|hồ chí minh/,
+    name: "TP.HCM",
+    h2: "hẻm, phép và giờ thi công nội thành",
+    techH2: "Hẻm xe và chỉ giới tại TP.HCM",
+    blurb: "TP.HCM có nhà phố hẻm và nhà mặt tiền. Hai kiểu lô khác nhau về xe ben, giấy phép và cách đổ bê tông.",
+    costNote: "Mốc 2026 dùng để lập dự toán, rồi cộng hẻm, móng và giờ thi công ban ngày nếu lô ở nội thành.",
+    risk: "Lấy nhà quận khác làm chuẩn cho chỉ giới và tum dễ bị trả hồ sơ.",
+    facts: [
+      "Nhà phố TP.HCM thường hẹp và sâu. Giếng trời và cầu thang quyết định phòng giữa nhà có ở được hay không.",
+      "Hẻm dưới 3 mét không vào xe ben. Bê tông phải bơm, gạch đi ba gác. Hai khoản này thành dòng riêng.",
+      "Giấy phép nộp theo quận hoặc thành phố Thủ Đức, đúng nơi đang quản lý thửa đất. Không dùng hồ sơ tỉnh khác.",
+      "Giờ đổ sàn trong hẻm nội thành nên xếp ban ngày. Xe bơm chắn lối mà không báo trước dễ bị dừng giữa mẻ.",
+      "Chỉ giới ban công và tum đang siết hơn nhà xây mười năm trước. Không lấy nhà bên làm chuẩn để đua ô văng.",
     ],
   },
 ];
@@ -1351,14 +1373,14 @@ export function deepenHtml(item, shots = []) {
   const label = prettyPhrase(item.phrase);
   const matched = PLACES.find((row) => row.test.test(String(item.phrase).toLowerCase()));
   const place = matched || {
-    name: "Thửa đất cần xây",
+    name: "Công trình",
     risk: "Mỗi thửa một kiểu hẻm và một kiểu nền. Không lấy nhà bên làm chuẩn để vẽ theo.",
   };
   const kw = esc(label);
-  const where = esc(place.name);
+  const where = matched ? `${esc(place.name)} có hẻm, nền và giấy tờ riêng.` : "Mỗi quận một kiểu hẻm, nền và giấy phép.";
   const shot = (n, caption) => (shots[n] ? figureHtml(shots[n], `${label} — ${caption}`) : "");
   return `<h2 id="ho-so">${kw}: hồ sơ trước khi tạm ứng</h2>
-<p>Trước khi ký ${kw}, gia chủ nên đọc bản vẽ cùng bảng khối lượng, không chỉ một số mét vuông. ${where} có hẻm, nền và giấy tờ riêng. Việt Dũng Phát đo mặt tiền, chiều sâu, miệng hẻm và tường chung, rồi mới chốt móng.</p>
+<p>Trước khi ký ${kw}, gia chủ nên đọc bản vẽ cùng bảng khối lượng, không chỉ một số mét vuông. ${where} Việt Dũng Phát đo mặt tiền, chiều sâu, miệng hẻm và tường chung, rồi mới chốt móng.</p>
 <p>Ảnh gửi qua điện thoại giúp hình dung hướng nhà. Ảnh không thay thước tại đất. Lô nở hậu hoặc thóp hậu phải đo đủ bốn cạnh, kẻo phòng trên lệch phòng dưới.</p>
 ${shot(0, "mặt bằng và lối vào")}
 <p>Hợp đồng ${kw} ghi cách tính sàn: tim tường hay thông thủy, tum và ban công có tính hay không. Móng cọc, bơm bê tông, vận chuyển hẻm, giấy phép và nội thất xưởng để ở phụ lục. Mốc năm 2026 là phần thô 3.950.000đ/m² và trọn gói 5.950.000đ/m², chỉ để đối chiếu.</p>
@@ -1366,7 +1388,7 @@ ${shot(0, "mặt bằng và lối vào")}
 <h2 id="nhat-ky">Nhật ký và nghiệm thu</h2>
 <p>Nhật ký ${kw} gồm ảnh thép trước khi đổ, biên bản chống thấm khu ướt và tên người giám sát. Mỗi sàn một bộ ảnh, ghi ngày. Gia chủ không cần có mặt cả ngày, nhưng nên xem mốc móng, sàn tầng 1 và nghiệm thu hoàn thiện.</p>
 ${shot(1, "thép sàn trước khi đổ")}
-<p>Nhà liền kề cần biên bản hiện trạng trước ngày đào. Chụp vết nứt cũ, mái tôn bên cạnh và lối đi chung. ${where} thường sát nhà hàng xóm. Không có biên bản thì vết nứt cũ dễ bị đẩy cho đội mới.</p>
+<p>Nhà liền kề cần biên bản hiện trạng trước ngày đào. Chụp vết nứt cũ, mái tôn bên cạnh và lối đi chung. Không có biên bản thì vết nứt cũ dễ bị đẩy cho đội mới.</p>
 <p>Tiến độ ghi cách xử lý ngày mưa, không ghi một ngày cố định cho có. Sơn ngoài và chống thấm mái dừng khi tường ẩm. Bê tông tươi phải tới công trường đúng giờ, không để nắng làm mất độ sụt.</p>
 <p>Xe bơm không chặn cả hẻm vào giờ tan tầm. Người hướng dẫn xe đứng tại miệng hẻm. Việc này ghi trong biện pháp thi công của ${kw}, không hứa miệng với tổ dân phố.</p>
 <h2 id="vat-tu">Vật tư, thanh toán và bàn giao</h2>
