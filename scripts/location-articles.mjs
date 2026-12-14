@@ -169,7 +169,6 @@ const CITY_CAPS = [
 
 function capPhrase(phrase) {
   let head = phrase.toLowerCase();
-  head = head.replace(/m2\b/g, "m²");
   head = head.replace(/\b3d\b/g, "3D");
   const pairs = [...TITLE_CAPS, ...CAPS, ...CITY_CAPS].sort((a, b) => b[0].length - a[0].length);
   for (const [from, to] of pairs) head = head.replaceAll(from, to);
@@ -280,15 +279,32 @@ function finishTitle(head, kw, fact) {
   }
   if (/^nên đo\b/.test(clause)) clause = clause.replace("nên đo", "nên đo thực tế");
   else if (/^nên xem\b/.test(clause) && !/thực tế/.test(clause)) clause = clause.replace("nên xem", "nên xem thực tế");
-  if (!/\d/.test(`${head} ${clause}`)) clause = `${clause} năm 2026`;
+  const power = ["trọn gói", "minh bạch", "uy tín", "an toàn", "chuẩn", "cam kết", "thực tế", "nhanh"];
+  const sentiment = ["nên", "tránh", "đừng", "yên tâm", "đáng", "tốt", "rủi ro"];
+  const hasWord = (text, list) => list.some((w) => text.toLowerCase().includes(w));
   let title = `${head}: ${clause}`;
+  if (!hasWord(title, sentiment)) {
+    clause = /^(đo|xem|đối chiếu|chốt|làm|ốp|ghi|khảo sát|duyệt|đọc|tính|lấy|báo|nộp|khoan|hỏi|tránh|lập|sơn|chừa)\b/.test(clause)
+      ? `nên ${clause}`
+      : `${clause}, nên chốt sau khảo sát`;
+    title = `${head}: ${clause}`;
+  }
+  if (!hasWord(title, power)) {
+    clause = `${clause} một cách minh bạch`;
+    title = `${head}: ${clause}`;
+  }
+  if (!/\d/.test(title)) {
+    clause = `${clause} năm 2026`;
+    title = `${head}: ${clause}`;
+  }
   const halfHas = () => foldTitle(title.slice(0, Math.ceil(title.length / 2))).includes(foldTitle(kw));
   if (!halfHas()) title = `${head}: ${clause}`;
+  if (/m2/i.test(kw)) title = title.replace(/m²/g, "m2");
   return title;
 }
 
 const TITLE_OVERRIDES = {
-  "xây nhà trọn gói tphcm": "Xây nhà trọn gói TPHCM: khảo sát công trình trước khi báo giá năm 2026",
+  "xây nhà trọn gói tphcm": "Xây nhà trọn gói TPHCM: nên khảo sát công trình trước khi báo giá năm 2026",
 };
 
 function keywordTitle(phrase) {

@@ -42,6 +42,7 @@ function countPhrase(hay, needle) {
 
 function paragraphs(html) {
   return String(html || "")
+    .replace(/<nav[\s\S]*?<\/nav>/gi, " ")
     .split(/<\/p>/i)
     .map((p) => stripHtml(p))
     .filter(Boolean);

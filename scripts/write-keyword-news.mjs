@@ -68,9 +68,12 @@ const posts = KEYWORDS.map((item, index) => {
   const seoTitle = hand?.title || area?.title || exactKeywordTitle(item.phrase);
   const title = seoTitle;
   const desc = hand?.desc || area?.desc || seoDescOf(item.phrase, html);
-  const related = area?.keywords || KEYWORDS.filter((k) => k.group === item.group && k.slug !== item.slug)
+  const text = html.toLowerCase();
+  const related = (area?.keywords
+    ? area.keywords.split(",").map((s) => s.trim())
+    : KEYWORDS.filter((k) => k.group === item.group && k.slug !== item.slug).map((k) => k.phrase))
+    .filter((phrase) => phrase && text.includes(phrase.toLowerCase()))
     .slice(0, 2)
-    .map((k) => k.phrase)
     .join(", ");
   return {
     slug,

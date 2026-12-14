@@ -1006,13 +1006,22 @@ function insertAfterId(html, id, para) {
 
 function splitLong(html) {
   return String(html).replace(/<p(\s[^>]*)?>([\s\S]*?)<\/p>/gi, (full, attrs, inner) => {
-    if (/<[a-z]/i.test(inner)) return full;
-    const words = inner.trim().split(/\s+/).filter(Boolean);
+    const words = inner.replace(/<[^>]+>/g, " ").trim().split(/\s+/).filter(Boolean);
     if (words.length <= 110) return full;
-    const mid = Math.ceil(words.length / 2);
+    const sentences = inner.split(/(?<=\.)\s+/);
+    if (sentences.length < 2) return full;
+    const mid = Math.ceil(sentences.length / 2);
     const open = `<p${attrs || ""}>`;
-    return `${open}${words.slice(0, mid).join(" ")}</p>\n${open}${words.slice(mid).join(" ")}</p>`;
+    return `${open}${sentences.slice(0, mid).join(" ")}</p>\n${open}${sentences.slice(mid).join(" ")}</p>`;
   });
+}
+
+function withSiblings(html, item) {
+  const sibs = KEYWORDS.filter((k) => k.group === item.group && k.slug !== item.slug).slice(0, 2);
+  if (sibs.length < 2) return html;
+  if (sibs.every((k) => html.toLowerCase().includes(k.phrase.toLowerCase()))) return html;
+  const line = `<p>Cùng nhóm từ khóa: ${sibs.map((k) => esc(k.phrase)).join(", ")}.</p>`;
+  return html.includes('id="faq"') ? html.replace('<h2 id="faq">', `${line}\n<h2 id="faq">`) : `${html}\n${line}`;
 }
 
 function tuneDensity(html, kw) {
@@ -1170,10 +1179,10 @@ function pickBySlug(list, slug, n) {
 function article(item, index) {
   const kw = item.phrase;
   const hand = indexedHtml(item);
-  if (hand) return tuneDensity(hand, kw);
-  if (item.group === "dong-nam") return tuneDensity(locationHtml(item), kw);
+  if (hand) return tuneDensity(withSiblings(hand, item), kw);
+  if (item.group === "dong-nam") return tuneDensity(withSiblings(locationHtml(item), item), kw);
   const c = copyOf(item.slug);
-  if (!c) return tuneDensity(locationHtml(item), kw);
+  if (!c) return tuneDensity(withSiblings(locationHtml(item), item), kw);
   const pack = mediaPack(item.slug);
   const label = prettyPhrase(kw);
   const alt = ["mặt tiền", "phòng khách", "cầu thang", "bếp", "chi tiết hoàn thiện"];
@@ -1244,7 +1253,7 @@ ${deepenHtml(item, [pack.body[6], pack.body[7]])}
 <div class="faq-item"><h3>Cần mang gì khi hỏi ${esc(label)}?</h3>
 <p>Sổ hoặc ảnh hiện trạng, kích thước mặt tiền và bề ngang hẻm. Chưa đủ số liệu thì chưa có dự toán đáng ký.</p></div>`;
 
-  return tuneDensity(html, kw);
+  return tuneDensity(withSiblings(html, item), kw);
 }
 
 const out = {};
