@@ -3,7 +3,7 @@ import { KEYWORDS, keywordNewsPath } from "../src/data/keywords.js";
 
 import { COPY_EXTRA } from "./keyword-copy-extra.mjs";
 import { COPY_BATCH3 } from "./keyword-copy-batch3.mjs";
-import { deepenHtml, exampleMoneyHtml, figureHtml, hash, locationHtml, mediaPack, prettyPhrase } from "./location-articles.mjs";
+import { deepenHtml, exampleMoneyHtml, figureHtml, hash, locationHtml, mediaPack, prettyPhrase, withFieldGuide } from "./location-articles.mjs";
 import { indexedHtml } from "./indexed-articles.mjs";
 
 const COPY_KEYWORD_LATER = { ...COPY_EXTRA, ...COPY_BATCH3 };
@@ -1024,6 +1024,10 @@ function withSiblings(html, item) {
   return html.includes('id="faq"') ? html.replace('<h2 id="faq">', `${line}\n<h2 id="faq">`) : `${html}\n${line}`;
 }
 
+function finishArticle(html, item, kw) {
+  return tuneDensity(withSiblings(withFieldGuide(html, item), item), kw);
+}
+
 function tuneDensity(html, kw) {
   const pads = [
     ["chi-phi", `Đơn giá m² chỉ là mốc; từng hồ sơ <strong>${esc(kw)}</strong> vẫn đo lại móng, số tầng, hẻm.`],
@@ -1179,10 +1183,10 @@ function pickBySlug(list, slug, n) {
 function article(item, index) {
   const kw = item.phrase;
   const hand = indexedHtml(item);
-  if (hand) return tuneDensity(withSiblings(hand, item), kw);
-  if (item.group === "dong-nam") return tuneDensity(withSiblings(locationHtml(item), item), kw);
+  if (hand) return finishArticle(hand, item, kw);
+  if (item.group === "dong-nam") return finishArticle(locationHtml(item), item, kw);
   const c = copyOf(item.slug);
-  if (!c) return tuneDensity(withSiblings(locationHtml(item), item), kw);
+  if (!c) return finishArticle(locationHtml(item), item, kw);
   const pack = mediaPack(item.slug);
   const label = prettyPhrase(kw);
   const alt = ["mặt tiền", "phòng khách", "cầu thang", "bếp", "chi tiết hoàn thiện"];
@@ -1253,7 +1257,7 @@ ${deepenHtml(item, [pack.body[6], pack.body[7]])}
 <div class="faq-item"><h3>Cần mang gì khi hỏi ${esc(label)}?</h3>
 <p>Sổ hoặc ảnh hiện trạng, kích thước mặt tiền và bề ngang hẻm. Chưa đủ số liệu thì chưa có dự toán đáng ký.</p></div>`;
 
-  return tuneDensity(withSiblings(html, item), kw);
+  return finishArticle(html, item, kw);
 }
 
 const out = {};

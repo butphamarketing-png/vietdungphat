@@ -1385,6 +1385,51 @@ export function exampleMoneyHtml(item) {
 <p>Hai phép nhân chỉ để hình dung ${esc(label)}. Giá ký ra sau khi đo đất, miệng hẻm và cách tính mét vuông.</p></section>`;
 }
 
+export function fieldGuideHtml(item) {
+  const kw = esc(prettyPhrase(item.phrase));
+  const blocks = [
+    `Đo bốn cạnh, đường chéo, cao độ vỉa hè và miệng hẻm trước khi chốt mặt bằng ${kw}. Lô nở hậu hoặc thóp hậu mà chỉ đo mặt tiền sẽ lệch phòng trên với phòng dưới. Ghi số liệu vào biên bản có chữ ký gia chủ và người đo.`,
+    `Chỉ giới và khoảng lùi lấy theo giấy tờ đang dùng, không lấy theo nhà bên. Hồ sơ bị trả khi tum, ban công hoặc mái đua vượt lộ giới. Hỏi lại quy hoạch nếu sổ cũ hơn năm năm.`,
+    `Móng nông hay móng cọc quyết định sau khi xem nền và tải nhà, không copy móng nhà hàng xóm. Khâu này đội tiền nhất nếu đã hẹn một giá rồi mới khoan. Biên bản khoan hoặc đào hố thăm cần giữ lại.`,
+    `Cọc ép hoặc cọc khoan nhồi cần nhật ký từng cây: chiều sâu, lực ép hoặc mác bê tông. Không nghiệm thu móng bằng một tấm ảnh nhìn từ xa. Nhà liền kề phải có biên bản hiện trạng trước ngày ép.`,
+    `Cột, đà và sàn theo bản kết cấu đã duyệt. Đổi nhịp để rộng phòng mà không tính lại thép là cách làm nứt sau. Giữ đúng tiết diện đã thống nhất, không tự giảm thép để tiết kiệm.`,
+    `Mỗi sàn chụp thép trước khi đổ, ghi ngày và tên người giám sát. Bê tông tươi cần xem độ sụt và thời gian từ trạm trộn tới phễu. ${kw} dừng đổ nếu xe đến muộn giữa nắng và hỗn hợp đã mất nước.`,
+    `Tường xây đúng mốc cửa và dầm lanh tô. Ống điện nước đi trước khi tô, có độ dốc thoát và không cắt thép chủ. Ống dốc ngược phải sửa lúc còn thô, không đục nền sau khi đã lát.`,
+    `Chống thấm vệ sinh, sân thượng và mái phải ngâm hoặc tưới đủ giờ trước khi lát. Một lớp quét cho có thì trần dưới thấm mùa mưa sau. Ghi số lớp và tên vật liệu vào nhật ký.`,
+    `Cầu thang và giếng trời chốt trên mặt cắt. Bậc quá cao hoặc giếng dừng giữa chừng khiến phòng giữa phải bật đèn cả ngày. Không cắt giếng chỉ để nhét thêm một phòng tối.`,
+    `Điện tách mạch bếp, điều hòa, ổ cắm và đèn. Aptomat và dây ghi rõ tiết diện. Không nhận bàn giao khi tủ điện chưa có sơ đồ mạch dán trong cánh tủ.`,
+    `Cấp thoát nước thử xả từng khu ướt. Sàn vệ sinh có dốc về phễu. Kiểm tra bằng nước thật, không chỉ nhìn bằng mắt rồi ký biên bản.`,
+    `Cửa và khóa lắp sau khi tường khô. Khe hở, bản lề và gioăng ghi vào danh mục còn lại nếu chưa đạt. ${kw} giữ một phần tiền đến khi hết xước, lệch và thiếu tay nắm.`,
+    `Sơn trong và sơn ngoài là hai hệ. Tường ẩm thì dừng, không sơn cho kịp ngày bàn giao. Đối chiếu mã màu đã duyệt, không đổi tay khi thùng sơn khác lô mà không nói trước.`,
+    `Gạch lát đúng mạch và đúng khu. Nhà vệ sinh và ban công không dùng gạch trơn của phòng khách. Chốt mã gạch trước khi đặt hàng vì đổi sau khi cắt thì viên thừa không hoàn lại.`,
+    `Hẻm hẹp thì biện pháp vận chuyển viết trước: xe ben, xe ba gác hay bơm bê tông. Không hứa miệng với tổ dân phố rồi để xe chắn giờ tan tầm. Người hướng dẫn đứng tại miệng hẻm.`,
+    `Giấy phép, an toàn lao động và che chắn công trình thuộc hồ sơ, không phải việc phát sinh phút chót. Không đào móng khi phép chưa khớp sổ. Lưới che và biển công trình có trước ngày dựng giáo.`,
+    `Thanh toán theo đợt móng, thân, mái và hoàn thiện. Tạm ứng một khoản lớn trước khi có móng thì hết đòn bẩy khi cần sửa sai. Đối chiếu khối lượng đã làm trước mỗi lần chuyển tiền.`,
+    `Bảo hành ghi từng việc: thấm, nứt kết cấu, cửa và thiết bị. Một câu bảo hành mười hai tháng không nói được việc nào được sửa. ${kw} bàn giao kèm nhật ký ảnh và danh mục còn lại.`,
+    `Mái tôn và mái bê tông khác nhau về ồn khi mưa, về nóng buổi trưa và về cách thoát nước. Chọn một kiểu trước khi đổ giằng mái, rồi tính đủ phụ kiện, không đổi mái giữa chừng.`,
+    `Ban công cần dốc ra ngoài. Lỗ thoát phải còn thông sau khi lát. Bịt lỗ cho phẳng gạch là nước tràn vào phòng khi mưa lớn.`,
+    `Nhà liền kề cần ảnh vết nứt cũ, mái tôn bên cạnh và lối đi chung trước ngày đào. Không có bộ ảnh đó thì vết cũ dễ bị đẩy cho đội đang thi công.`,
+    `Nên tách một khoản dự phòng cho đất yếu, chỉnh phép hoặc đổi vật tư có giấy xác nhận. Khoản này không ghi thành câu cam kết không phát sinh khi chưa khảo sát.`,
+    `Ảnh ống điện nước chụp trước lúc tô tường. Sơ đồ mạch dán trong cánh tủ điện. Thiếu hai việc này thì lần sửa sau phải đục tường để tìm ống.`,
+    `Ngày mưa không ghi một mốc cố định cho có. Sơn ngoài và lớp chống thấm mái dừng khi tường còn ẩm. Bê tông đã trộn mà không đổ kịp thì bỏ mẻ đó, không thêm nước cho dễ xoa.`,
+    `Giáo, lưới che và lối đi cho người ở cạnh nhà dựng trước khi kéo vật tư lên sàn. Che chắn là việc của biện pháp thi công, không phải việc nhớ ra khi hàng xóm đã phản ánh.`,
+    `Trước khi ký ${kw}, đọc lại phụ lục móng, vận chuyển và danh mục chưa gồm. Một trang giá thấp thường thiếu đúng ba dòng đó. Số trên website chỉ để đối chiếu sau khi đo đất.`,
+  ];
+  return `<h2 id="kiem-tra">Việc nên kiểm khi làm ${kw}</h2>
+${blocks.map((line) => `<p>${line}</p>`).join("\n")}`;
+}
+
+export function withFieldGuide(html, item) {
+  if (String(html).includes('id="kiem-tra"')) return html;
+  const block = fieldGuideHtml(item);
+  const tocItem = `<li><a href="#kiem-tra">Việc nên kiểm trước khi ký</a></li>\n`;
+  let out = String(html);
+  if (out.includes('<h2 id="faq">')) out = out.replace('<h2 id="faq">', `${block}\n<h2 id="faq">`);
+  else out = `${out}\n${block}`;
+  if (out.includes('<li><a href="#faq">')) out = out.replace('<li><a href="#faq">', `${tocItem}<li><a href="#faq">`);
+  return out;
+}
+
 export function deepenHtml(item, shots = []) {
   const label = prettyPhrase(item.phrase);
   const matched = PLACES.find((row) => row.test.test(String(item.phrase).toLowerCase()));
