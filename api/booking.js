@@ -16,8 +16,8 @@ export default async function handler(req, res) {
       slot: String(raw.slot || "").trim(),
       note: String(raw.note || "").trim(),
     };
-    if (!entry.name || !entry.phone) {
-      return send(res, 400, { ok: false, error: "Thiếu họ tên hoặc số điện thoại" });
+    if (!entry.phone) {
+      return send(res, 400, { ok: false, error: "Thiếu số điện thoại" });
     }
     const overlay = (await getOverlay()) || {};
     const bookings = [

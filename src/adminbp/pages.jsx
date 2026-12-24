@@ -1168,7 +1168,7 @@ export function BookingsEditor() {
             bookings.map((b) => (
               <article key={b.id} className="adminbp-item">
                 <strong>
-                  {b.name} — {b.phone}
+                  {b.name ? `${b.name} — ${b.phone}` : b.phone}
                 </strong>
                 <small>
                   {b.need} · {b.date} {b.slot} · {b.email}

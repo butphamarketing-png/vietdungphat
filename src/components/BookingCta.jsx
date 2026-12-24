@@ -63,11 +63,11 @@ export function BookingForm({ titleId }) {
       <div className="booking-row">
         <label>
           <Icon d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zM4 20a8 8 0 0 1 16 0" />
-          <input name="name" placeholder="Họ và tên *" required />
+          <input name="name" placeholder="Họ và tên" />
         </label>
         <label>
           <Icon d="M7 3.8h3.2l1 3.2-2 1.2a11 11 0 0 0 5.6 5.6l1.2-2 3.2 1V17A13 13 0 0 1 7 3.8z" />
-          <input name="phone" placeholder="Số điện thoại *" required />
+          <input name="phone" type="tel" placeholder="Số điện thoại *" required />
         </label>
       </div>
       <label>
@@ -76,9 +76,9 @@ export function BookingForm({ titleId }) {
       </label>
       <label>
         <Icon d="M4 10h16v10H4zM8 10V7a4 4 0 0 1 8 0v3" />
-        <select name="need" required defaultValue="">
-          <option value="" disabled>
-            Nhu cầu tư vấn *
+        <select name="need" defaultValue="">
+          <option value="">
+            Nhu cầu tư vấn
           </option>
           {needs.map((n) => (
             <option key={n}>{n}</option>
@@ -88,13 +88,13 @@ export function BookingForm({ titleId }) {
       <div className="booking-row">
         <label>
           <Icon d="M5 6h14v14H5zM5 10h14M9 6V4M15 6V4" />
-          <input type="date" name="date" required aria-label="Ngày hẹn" lang="vi" />
+          <input type="date" name="date" aria-label="Ngày hẹn" lang="vi" />
         </label>
         <label>
           <Icon d="M12 21a9 9 0 1 1 9-9 9 9 0 0 1-9 9zM12 7v5l3 2" />
-          <select name="slot" required defaultValue="">
-            <option value="" disabled>
-              Chọn khung giờ *
+          <select name="slot" defaultValue="">
+            <option value="">
+              Chọn khung giờ
             </option>
             {slots.map((n) => (
               <option key={n}>{n}</option>
