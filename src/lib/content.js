@@ -50,7 +50,7 @@ export const lists = {
     kicker: "Tin tức",
     items: news,
 
-    intro: "160 bài theo từ khóa xây nhà, thiết kế, cải tạo cùng các tin gốc của Việt Dũng Phát.",  },
+    intro: "312 bài theo từ khóa xây nhà, thiết kế, cải tạo cùng các tin gốc của Việt Dũng Phát.",  },
 };
 
 export const coreServices = [

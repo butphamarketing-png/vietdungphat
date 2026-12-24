@@ -1,9 +1,11 @@
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import data from "../src/data/content.json" with { type: "json" };
 import articles from "../src/data/keyword-articles.json" with { type: "json" };
 import { KEYWORDS, keywordNewsSlug } from "../src/data/keywords.js";
 import { exactKeywordTitle, locationMeta, mediaPack } from "./location-articles.mjs";
 import { indexedMeta } from "./indexed-articles.mjs";
+
+const NEW_ONLY = process.argv.includes("--new-only");
 
 const reserved = new Set([
   "gioi-thieu",
@@ -59,7 +61,12 @@ function seoDescOf(kw, html) {
   return text;
 }
 
+const newsUrl = new URL("../src/data/keyword-news.json", import.meta.url);
+const existingNews = NEW_ONLY ? JSON.parse(readFileSync(newsUrl, "utf8")) : [];
+const existingByKw = new Map(existingNews.map((post) => [post.keywordSlug, post]));
+
 const posts = KEYWORDS.map((item, index) => {
+  if (NEW_ONLY && existingByKw.has(item.slug)) return existingByKw.get(item.slug);
   const slug = newsSlug(item);
   const html = articles[item.slug];
   if (!html) throw new Error(`Missing article HTML for ${item.slug}`);
@@ -95,7 +102,7 @@ const posts = KEYWORDS.map((item, index) => {
   };
 });
 
-writeFileSync(new URL("../src/data/keyword-news.json", import.meta.url), JSON.stringify(posts));
+writeFileSync(newsUrl, JSON.stringify(posts));
 const words = posts.map((p) => p.html.replace(/<[^>]+>/g, " ").trim().split(/\s+/).length);
 const slugs = posts.map((p) => p.slug);
 const dup = slugs.filter((s, i) => slugs.indexOf(s) !== i);

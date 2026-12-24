@@ -1,13 +1,15 @@
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { KEYWORDS, keywordNewsPath } from "../src/data/keywords.js";
 
 import { COPY_EXTRA } from "./keyword-copy-extra.mjs";
 import { COPY_BATCH3 } from "./keyword-copy-batch3.mjs";
 import { deepenHtml, exampleMoneyHtml, figureHtml, hash, locationHtml, mediaPack, prettyPhrase, withFieldGuide } from "./location-articles.mjs";
 import { indexedHtml } from "./indexed-articles.mjs";
+import { COPY_BATCH4 } from "./keyword-copy-batch4.mjs";
 
-const COPY_KEYWORD_LATER = { ...COPY_EXTRA, ...COPY_BATCH3 };
+const COPY_KEYWORD_LATER = { ...COPY_EXTRA, ...COPY_BATCH3, ...COPY_BATCH4 };
 const COPY_ALIAS = {};
+const NEW_ONLY = process.argv.includes("--new-only");
 
 /** Unique copy per slug — not a keyword swap of one template. */
 const COPY = {
@@ -913,7 +915,8 @@ const COPY = {
   },
 
   ...COPY_EXTRA,
-  ...COPY_BATCH3,};
+  ...COPY_BATCH3,
+  ...COPY_BATCH4,};
 
 function esc(s) {
   return String(s)
@@ -1197,6 +1200,10 @@ function article(item, index) {
   const focus = KEYWORDS.filter((k) => k.group === item.group && k.slug !== item.slug).slice(0, 2);
 
   const rel = relatedLinks(item);
+  const more = pickBySlug(MORE, `${item.slug}:more`, 5);
+  const notes = pickBySlug(FIELD_NOTES, `${item.slug}:note`, 3);
+  const focus = relatedOf(item);
+  const mistake = pickBySlug(MISTAKES, `${item.slug}:mistake`, 1)[0];
   const isExtra = Boolean(COPY_KEYWORD_LATER[item.slug]);
   const extraBlocks = isExtra
     ? `<p>Trên hiện trường ${esc(kw)}, Việt Dũng Phát ghi nhật ký đổ sàn, ảnh thép trước khi bê tông, và biên bản chống thấm nhà vệ sinh — gia chủ không cần có mặt cả ngày nhưng nên tham gia các mốc móng, đổ sàn tầng 1 và nghiệm thu hoàn thiện.</p>
@@ -1260,13 +1267,18 @@ ${deepenHtml(item, [pack.body[6], pack.body[7]])}
   return finishArticle(html, item, kw);
 }
 
-const out = {};
+const articleUrl = new URL("../src/data/keyword-articles.json", import.meta.url);
+const existing = NEW_ONLY ? JSON.parse(readFileSync(articleUrl, "utf8")) : {};
+const out = NEW_ONLY ? { ...existing } : {};
+let wrote = 0;
 for (let i = 0; i < KEYWORDS.length; i++) {
   const item = KEYWORDS[i];
+  if (NEW_ONLY && out[item.slug]) continue;
   out[item.slug] = article(item, i);
+  wrote += 1;
 }
 
-writeFileSync(new URL("../src/data/keyword-articles.json", import.meta.url), JSON.stringify(out));
+writeFileSync(articleUrl, JSON.stringify(out));
 const words = Object.values(out).map((h) => h.replace(/<[^>]+>/g, " ").trim().split(/\s+/).length);
 const missing = KEYWORDS.filter((k) => k.group !== "dong-nam" && !copyOf(k.slug)).map((k) => k.slug);
-console.log("articles", Object.keys(out).length, "minWords", Math.min(...words), "maxWords", Math.max(...words), "missing", missing.length ? missing : "none");
+console.log("articles", Object.keys(out).length, "wrote", wrote, "minWords", Math.min(...words), "maxWords", Math.max(...words), "missing", missing.length ? missing : "none");

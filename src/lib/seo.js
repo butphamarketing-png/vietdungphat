@@ -56,16 +56,16 @@ export const PAGE_SEO = {
     title: "Tin tức xây nhà, thiết kế, cải tạo | Việt Dũng Phát",
     description:
 
-      "160 bài tin tức theo từ khóa: xây nhà trọn gói, tân cổ điển, phần thô 3.950.000đ/m², cải tạo và báo giá tại TP.HCM.",  },
+      "312 bài tin tức theo từ khóa: xây nhà trọn gói, tân cổ điển, mái Nhật, phần thô 3.950.000đ/m², cải tạo và báo giá tại TP.HCM.",  },
   "/lien-he": {
     title: "Liên hệ và đặt lịch khảo sát | Việt Dũng Phát",
     description: "Liên hệ Việt Dũng Phát: 098.4444.504 — 942/2/7 Kha Vạn Cân, Thủ Đức. Đặt lịch khảo sát nhà miễn phí.",
   },
   "/tu-khoa": {
 
-    title: "160 từ khóa xây nhà tân cổ điển, trọn gói, cải tạo | Việt Dũng Phát",
+    title: "312 từ khóa xây nhà tân cổ điển, trọn gói, cải tạo | Việt Dũng Phát",
     description:
-      "160 từ khóa phù hợp năng lực Việt Dũng Phát: xây nhà tân cổ điển, phần thô 3.950.000đ/m², trọn gói 5.950.000đ/m², thiết kế và cải tạo tại TP.HCM.",  },
+      "312 từ khóa phù hợp năng lực Việt Dũng Phát: xây nhà tân cổ điển, mái Nhật, phần thô 3.950.000đ/m², trọn gói 5.950.000đ/m², thiết kế và cải tạo tại TP.HCM.",  },
 };
 
 export function escapeAttr(value) {

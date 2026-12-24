@@ -40,7 +40,7 @@ const HOME_NEWS = [
 
 function keepNewsPhoto(src = "") {
   const url = String(src);
-  if (url.startsWith("/mau-nha/nhat/") || url.startsWith("/mau-nha/tan/")) return true;
+  if (/^\/(mau-nha|interior|bai|news|villas|studio)\//.test(url)) return true;
   return /supabase\.co|r2\.dev|cloudflarestorage/i.test(url);
 }
 
