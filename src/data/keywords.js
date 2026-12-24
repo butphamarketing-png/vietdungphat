@@ -485,6 +485,19 @@ export function findKeyword(slug) {
 
 const NEWS_SLUG_OVERRIDE = {
   "thiet-ke-kien-truc-ho-chi-minh": "tin-thiet-ke-kien-truc-ho-chi-minh",
+  "xay-nha-mai-nhat-tphcm": "xay-nha-mai-nhat",
+  "gia-xay-nha-mai-nhat-tphcm": "gia-xay-nha-mai-nhat",
+  "xay-nha-hoan-thien-tphcm": "xay-nha-hoan-thien",
+  "xay-nha-mat-tien-tphcm": "xay-nha-mat-tien",
+  "don-gia-xay-nha-tphcm-2026": "don-gia-xay-nha-tphcm",
+  "chong-tham-san-thuong-tphcm": "chong-tham-san-thuong",
+  "gia-co-nha-cu-tphcm": "gia-co-nha-cu",
+  "biet-thu-mai-nhat-tphcm": "biet-thu-mai-nhat",
+  "thiet-ke-nha-cap-4-tphcm": "thiet-ke-nha-cap-4",
+  "thiet-ke-nha-4-tang-tphcm": "thiet-ke-nha-4-tang",
+  "thiet-ke-nha-pho-hien-dai-tphcm": "thiet-ke-nha-pho-hien-dai",
+  "thi-cong-noi-that-can-ho-tphcm": "thi-cong-noi-that-can-ho",
+  "dong-tu-bep-theo-yeu-cau": "dong-tu-bep",
 };
 
 export function keywordNewsSlug(item) {

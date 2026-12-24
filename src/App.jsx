@@ -46,6 +46,19 @@ export default function App() {
           <Route path="/lien-he" element={<Contact />} />
           <Route path="/tu-khoa" element={<KeywordHub />} />
           <Route path="/tu-khoa/:slug" element={<KeywordPage />} />
+          <Route path="/xay-nha-mai-nhat-tphcm" element={<Navigate to="/xay-nha-mai-nhat" replace />} />
+          <Route path="/gia-xay-nha-mai-nhat-tphcm" element={<Navigate to="/gia-xay-nha-mai-nhat" replace />} />
+          <Route path="/xay-nha-hoan-thien-tphcm" element={<Navigate to="/xay-nha-hoan-thien" replace />} />
+          <Route path="/xay-nha-mat-tien-tphcm" element={<Navigate to="/xay-nha-mat-tien" replace />} />
+          <Route path="/don-gia-xay-nha-tphcm-2026" element={<Navigate to="/don-gia-xay-nha-tphcm" replace />} />
+          <Route path="/chong-tham-san-thuong-tphcm" element={<Navigate to="/chong-tham-san-thuong" replace />} />
+          <Route path="/gia-co-nha-cu-tphcm" element={<Navigate to="/gia-co-nha-cu" replace />} />
+          <Route path="/biet-thu-mai-nhat-tphcm" element={<Navigate to="/biet-thu-mai-nhat" replace />} />
+          <Route path="/thiet-ke-nha-cap-4-tphcm" element={<Navigate to="/thiet-ke-nha-cap-4" replace />} />
+          <Route path="/thiet-ke-nha-4-tang-tphcm" element={<Navigate to="/thiet-ke-nha-4-tang" replace />} />
+          <Route path="/thiet-ke-nha-pho-hien-dai-tphcm" element={<Navigate to="/thiet-ke-nha-pho-hien-dai" replace />} />
+          <Route path="/thi-cong-noi-that-can-ho-tphcm" element={<Navigate to="/thi-cong-noi-that-can-ho" replace />} />
+          <Route path="/dong-tu-bep-theo-yeu-cau" element={<Navigate to="/dong-tu-bep" replace />} />
           <Route path="/:slug" element={<Article />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
